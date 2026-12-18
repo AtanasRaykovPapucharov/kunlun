@@ -74,7 +74,7 @@
               @pointerdown="startDrag($event, i)" @keydown.left.prevent="settings.moveForm(i, i - 1)" @keydown.right.prevent="settings.moveForm(i, i + 1)"
             ><q-icon name="drag_indicator" size="18px" /></span>
             <button class="chip-play" @click="playOne(m.key)">
-              <span class="brush move-glyph">{{ GLYPHS[m.key] }}</span>{{ t('moves.' + m.key) }}
+              <span class="brush move-glyph">{{ GLYPHS[m.key] }}</span><span class="chip-label">{{ t('moves.' + m.key) }}</span>
             </button>
             <button class="tick" :class="{ on: m.on }" :aria-pressed="m.on" :title="t('home.include')" @click="settings.toggleFormMove(m.key)">
               <q-icon :name="m.on ? 'check' : ''" size="14px" />
@@ -197,47 +197,65 @@ function begin () {
   border: 1px solid var(--line);
 }
 .stage-sun { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; left: 27%; top: 8%; background: radial-gradient(circle, rgba(255, 168, 150, 0.55), rgba(255, 168, 150, 0) 70%); }
-.stage-ring { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 20px; color: var(--seal); opacity: 0.55; letter-spacing: 0.2em; }
-.stage-caption { position: absolute; left: 16px; bottom: 14px; right: 16px; pointer-events: none; .head { font-size: 18px; } }
+.stage-ring { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 18px; color: var(--seal); opacity: 0.5; letter-spacing: 0.2em; pointer-events: none; }
+.stage-caption {
+  position: absolute; left: 12px; top: 12px; right: 12px; pointer-events: none; z-index: 1;
+  padding: 8px 12px; border-radius: 14px; background: color-mix(in srgb, var(--paper) 70%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); width: fit-content; max-width: calc(100% - 24px);
+  .head { font-size: 17px; line-height: 1.2; }
+}
+@media (max-width: 599px) { .stage-caption { .head { font-size: 15px; } } }
 
-.form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .form-btn {
-  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
-  border: 0; border-radius: 18px; padding: 8px 18px 8px 8px; cursor: pointer; color: #fff8f0; text-align: left;
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 14px; padding: 5px 14px 5px 5px; cursor: pointer; color: #fff8f0; text-align: left;
   background: linear-gradient(135deg, #e2574c 0%, #f08a6e 55%, #f3b27a 100%);
-  box-shadow: 0 10px 22px -12px rgba(226, 87, 76, 0.9), inset 0 0 0 2px rgba(255, 248, 240, 0.35);
+  box-shadow: 0 8px 18px -10px rgba(226, 87, 76, 0.9), inset 0 0 0 2px rgba(255, 248, 240, 0.35);
   transition: transform 0.15s ease, box-shadow 0.2s ease;
-  &:hover { transform: translateY(-2px); }
+  &:hover { transform: translateY(-1px); }
   &:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
   &.running { background: linear-gradient(135deg, #3a3346 0%, #6b5a8e 100%); }
 }
-.form-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 248, 240, 0.22); flex: none; }
-.form-title { font: 700 15px var(--body-font); .brush { font-size: 18px; } }
-.form-sub { font-size: 12px; opacity: 0.9; }
+.form-icon { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 248, 240, 0.22); flex: none; }
+.form-title { font: 700 13.5px var(--body-font); .brush { font-size: 16px; } }
+.form-sub { font-size: 11px; opacity: 0.9; }
 .form-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: #fff8f0; transition: width 0.4s ease; }
-.form-hint { font-size: 12px; margin-left: 6px; }
+.form-hint { font-size: 11.5px; margin-left: 4px; }
 
-.moves-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
-.moves-label { font-size: 18px; flex: none; }
+.moves-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px; }
+.moves-label { font-size: 16px; flex: none; }
 .move-chip {
-  flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--paper-2);
-  color: var(--ink); border-radius: 999px; padding: 6px 14px 6px 8px; font: 600 14px var(--body-font); cursor: pointer; transition: border-color 0.2s, background 0.2s, opacity 0.2s, box-shadow 0.2s;
+  flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line); background: var(--paper-2);
+  color: var(--ink); border-radius: 999px; padding: 3px 11px 3px 4px; font: 600 12.5px var(--body-font); cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, opacity 0.2s, box-shadow 0.2s; min-height: 32px;
   &:hover { border-color: var(--seal); }
   &.active { background: var(--seal); border-color: var(--seal); color: #fff8f0; .move-glyph { background: #fff8f0; color: var(--seal); } }
 }
-.move-chip.sortable { padding: 3px 4px 3px 2px; gap: 2px; cursor: default; user-select: none; }
+.move-chip.sortable { padding: 1px 3px 1px 0; gap: 0; cursor: default; user-select: none; -webkit-user-select: none; }
 .move-chip.sortable.off { opacity: 0.5; }
 .move-chip.sortable.dragging { box-shadow: 0 12px 24px -10px rgba(60, 30, 50, 0.45); border-color: var(--seal); transform: scale(1.05); z-index: 2; }
 .drag-handle { display: grid; place-items: center; width: 22px; height: 30px; color: var(--ink-soft); cursor: grab; touch-action: none; border-radius: 8px; &:active { cursor: grabbing; } &:focus-visible { outline: 2px solid var(--seal); } }
-.chip-play { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 3px 6px 3px 2px; }
+.chip-play { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 5px 2px 0; min-height: 28px; }
 .tick {
-  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-soft); background: transparent; color: #fff8f0;
-  display: grid; place-items: center; cursor: pointer; margin-right: 4px; padding: 0;
+  width: 19px; height: 19px; border-radius: 6px; border: 1.5px solid var(--ink-soft); background: transparent; color: #fff8f0;
+  display: grid; place-items: center; cursor: pointer; margin-right: 3px; padding: 0; flex: none;
   &.on { background: #5fae8e; border-color: #5fae8e; }
 }
 .move-chip.active .tick { border-color: #fff8f0; }
 .chip-move { transition: transform 0.25s ease; }
-.move-glyph { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--seal); color: #fff8f0; font-size: 16px; }
+.chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-glyph { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--seal); color: #fff8f0; font-size: 13px; flex: none; }
+
+// phones: the form button spans the row, chips sit in a tidy two-column grid with comfy touch targets
+@media (max-width: 599px) {
+  .moves-label { width: 100%; font-size: 15px; padding: 0 4px; }
+  .form-btn { flex: 1 1 auto; }
+  .moves-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .move-chip.sortable { width: 100%; min-height: 36px; }
+  .chip-play { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; justify-content: flex-start; }
+  .tick { width: 22px; height: 22px; }
+}
 
 .feature { text-decoration: none; color: var(--ink); display: block; transition: transform 0.2s; &:hover { transform: translateY(-4px); } h3 { font-size: 26px; } }
 .feature-seal { width: 52px; height: 52px; font-size: 30px; }

@@ -277,3 +277,77 @@ export class Effects {
   setDark (dark) { this.puffs.forEach(p => p.material.color.set(dark ? 0x9b97c8 : 0xf3e3d3)) }
   dispose () { this.trails.forEach(t => t.dispose()) }
 }
+
+// ------------------------------------------------------------------ self-collision guard
+// After legs are solved, arms that would pass through a leg, the torso or the head are
+// nudged out by turning the shoulder (a few small iterations, no visible popping).
+const _a = new THREE.Vector3(); const _b = new THREE.Vector3(); const _p = new THREE.Vector3()
+const _c = new THREE.Vector3(); const _s = new THREE.Vector3(); const _n = new THREE.Vector3()
+const _q = new THREE.Quaternion(); const _qs = new THREE.Quaternion(); const _qpar = new THREE.Quaternion()
+const _v1 = new THREE.Vector3(); const _v2 = new THREE.Vector3()
+
+function closestOnSeg (p, a, b, out) {
+  _c.subVectors(b, a)
+  const t = Math.max(0, Math.min(1, _c.dot(_v1.subVectors(p, a)) / _c.lengthSq()))
+  return out.copy(a).addScaledVector(_c, t)
+}
+
+export class BodyGuard {
+  constructor (model) {
+    const j = model.j
+    this.j = j
+    const P = (joint, x = 0, y = 0, z = 0) => ({ joint, o: new THREE.Vector3(x, y, z) })
+    this.caps = []
+    for (const S of ['L', 'R']) {
+      this.caps.push({ a: P(j['hip' + S]), b: P(j['kn' + S]), r: 0.108, leg: S })
+      this.caps.push({ a: P(j['kn' + S]), b: P(j['an' + S]), r: 0.098, leg: S })
+      this.caps.push({ a: P(j['an' + S], 0, -0.04, -0.04), b: P(j['an' + S], 0, -0.04, 0.18), r: 0.056, leg: S })
+    }
+    this.caps.push({ a: P(j.spine, 0, -0.05, 0), b: P(j.chest, 0, 0.1, 0), r: 0.12, torso: true })
+    this.caps.push({ a: P(j.head, 0, 0.06, 0), b: P(j.head, 0, 0.14, 0), r: 0.11 })
+    this.arms = ['L', 'R'].map(S => ({
+      sh: j['sh' + S],
+      pts: [
+        { p: P(j['el' + S]), r: 0.058, elbow: true },
+        { p: P(j['el' + S], 0, -0.12, 0), r: 0.052 },
+        { p: P(j['wr' + S]), r: 0.048 },
+        { p: P(j['wr' + S], 0, -0.06, 0), r: 0.046 }
+      ]
+    }))
+    this.cache = new Map()
+  }
+
+  world (ref, out) { return ref.joint.localToWorld(out.copy(ref.o)) }
+
+  update (root) {
+    root.updateMatrixWorld(true)
+    for (const arm of this.arms) {
+      for (let it = 0; it < 3; it++) {
+        let worst = 0; let wp = null
+        for (const pt of arm.pts) {
+          this.world(pt.p, _p)
+          for (const cap of this.caps) {
+            if (cap.torso && pt.elbow) continue
+            this.world(cap.a, _a); this.world(cap.b, _b)
+            closestOnSeg(_p, _a, _b, _s)
+            const d = _p.distanceTo(_s)
+            const depth = cap.r + pt.r - d
+            if (depth > worst) { worst = depth; wp = pt; _n.subVectors(_p, _s).normalize(); if (d < 1e-5) _n.set(0, 1, 0) }
+          }
+        }
+        if (!wp || worst < 0.004) break
+        // turn the shoulder so the offending point moves out along the contact normal
+        arm.sh.getWorldPosition(_a)
+        this.world(wp.p, _p)
+        _v1.subVectors(_p, _a).normalize()
+        _v2.copy(_p).addScaledVector(_n, worst + 0.006).sub(_a).normalize()
+        _q.setFromUnitVectors(_v1, _v2)
+        arm.sh.getWorldQuaternion(_qs)
+        _qs.premultiply(_q)
+        arm.sh.parent.getWorldQuaternion(_qpar)
+        arm.sh.quaternion.copy(_qpar.invert().multiply(_qs))
+        arm.sh.updateMatrixWorld(true)
+      }
+    }
+  }
+}

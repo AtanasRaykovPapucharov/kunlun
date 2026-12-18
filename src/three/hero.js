@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { POSES, ANIMS, JOINTS, REST } from './poses'
 import { Hand, handsFor, buildBoot, SOLE_POINTS } from './limbs'
-import { SpringPose, FootIK, Effects, levelFeet } from './motion'
+import { SpringPose, FootIK, Effects, levelFeet, BodyGuard } from './motion'
 import { clothMaterial, rubberMaterial } from './materials'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { HEAD_R, HEAD_C, EYE, SKIN, headGeometry, skinTexture, eyeTexture, hairTextures, hairGeometry, taperTube, LID_POSES, expressionFor } from './face'
@@ -531,6 +531,7 @@ export class HeroScene {
     this.braid = new Braid(this.model, this.scene)
     this.spring = new SpringPose()
     this.ik = new FootIK(this.model)
+    this.guard = new BodyGuard(this.model)
     this.fx = new Effects(this.scene, this.model)
     this.fx.setDark(dark)
     this.look = new THREE.Vector2()
@@ -698,6 +699,7 @@ export class HeroScene {
     this.balance(dt)
     const grounded = this.ik.update(Math.min(dt, 1 / 20), this.groundY, (pos, k = 1) => this.fx.dust(pos, k), bounce)
     levelFeet([this.model.j.anL, this.model.j.anR], grounded.map(g => (g ? 1 : 0)))
+    this.guard.update(this.model.root)
   }
 
   // keep the centre of mass over the supporting foot (or between both feet)

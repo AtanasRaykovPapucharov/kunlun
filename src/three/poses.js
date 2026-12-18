@@ -94,7 +94,7 @@ export const POSES = {
     hipR: [-1.6, 0, -0.05], knR: [2.2, 0, 0], anR: [0.4, 0, 0],
     spine: [0.05, 0, 0],
     shL: [-1.3, -0.3, 0.3], elL: [-1.6, 0, 0],
-    shR: [-0.9, 0.4, -0.3], elR: [-2.0, 0, 0]
+    shR: [0.35, 0.1, -0.42], elR: [-1.85, 0, 0]
   }),
   kick: P({
     hipsY: 0.02, rootRy: 0.3,
@@ -102,7 +102,7 @@ export const POSES = {
     hipR: [-2.0, 0, -0.05], knR: [0.05, 0, 0], anR: [0.6, 0, 0],
     spine: [0.3, 0, 0], head: [-0.25, 0, 0],
     shL: [-1.2, -0.3, 0.4], elL: [-1.7, 0, 0],
-    shR: [-0.7, 0.5, -0.4], elR: [-2.1, 0, 0]
+    shR: [0.45, 0.1, -0.45], elR: [-1.85, 0, 0]
   }),
   crane: P({
     hipsY: -0.04,
@@ -265,7 +265,7 @@ export const POSES = {
     hipR: [-1.1, 0.2, -0.85], knR: [2.2, 0, 0], anR: [0.3, 0, 0],
     spine: [0.05, 0, 0.18], head: [0, -0.35, 0],
     shL: [-1.25, -0.3, 0.3], elL: [-1.6, 0, 0],
-    shR: [-0.7, 0.4, -0.5], elR: [-2.0, 0, 0]
+    shR: [-1.15, 0.45, -0.3], elR: [-2.05, 0, 0]
   }),
   sideKick: P({
     hipsY: -0.02, rootRy: 0.9,
@@ -273,7 +273,7 @@ export const POSES = {
     hipR: [-0.12, 0, -1.42], knR: [0.04, 0, 0], anR: [0, 0, 0.25],
     spine: [0, 0, 0.42], head: [0, -0.45, -0.2],
     shL: [-1.2, -0.3, 0.35], elL: [-1.7, 0, 0],
-    shR: [0.15, 0, -0.75], elR: [-0.3, 0, 0]
+    shR: [-1.25, 0.5, -0.25], elR: [-2.1, 0, 0]
   }),
   // ---- drop stance (pu bu): deep squat on one leg, the other straight along the floor
   dropL: P({
