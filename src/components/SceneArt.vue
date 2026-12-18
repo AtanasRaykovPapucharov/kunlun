@@ -1,149 +1,150 @@
 <template>
-  <div class="scene-art" :style="{ height }">
-    <svg viewBox="0 0 800 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <div class="scene-art" :class="{ dim: $q.dark.isActive }" :style="{ minHeight: height }">
+    <svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <linearGradient :id="uid + 'sky'" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" :stop-color="cfg.sky[0]" />
-          <stop offset="1" :stop-color="cfg.sky[1]" />
+        <!-- aged silk: fine weave, slow stains and a darkened border -->
+        <filter :id="uid + 'weave'" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9 0.06" numOctaves="2" seed="3" />
+          <feColorMatrix values="0 0 0 0 0.42  0 0 0 0 0.33  0 0 0 0 0.2  0 0 0 0.16 0" />
+        </filter>
+        <filter :id="uid + 'stain'" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006" numOctaves="3" :seed="seed % 40" />
+          <feColorMatrix values="0 0 0 0 0.55  0 0 0 0 0.42  0 0 0 0 0.22  0 0 0 0.35 -0.08" />
+        </filter>
+        <filter :id="uid + 'ink'" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" :seed="seed % 50" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter :id="uid + 'fine'" x="-5%" y="-10%" width="110%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="1" seed="2" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter :id="uid + 'mist'" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="10" /></filter>
+        <filter :id="uid + 'soft'"><feGaussianBlur stdDeviation="1.4" /></filter>
+
+        <linearGradient :id="uid + 'silk'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" :stop-color="silk[0]" /><stop offset="1" :stop-color="silk[1]" />
         </linearGradient>
-        <linearGradient :id="uid + 'mist'" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#fff" stop-opacity="0" />
-          <stop offset="1" stop-color="#fff" stop-opacity="0.55" />
-        </linearGradient>
-        <radialGradient :id="uid + 'sun'">
-          <stop offset="0" :stop-color="cfg.sun" stop-opacity="1" />
-          <stop offset="0.6" :stop-color="cfg.sun" stop-opacity="0.85" />
-          <stop offset="1" :stop-color="cfg.sun" stop-opacity="0" />
+        <linearGradient :id="uid + 'silkc'"><stop offset="0" :stop-color="silk[1]" /></linearGradient>
+        <radialGradient :id="uid + 'vig'" cx="0.5" cy="0.45" r="0.75">
+          <stop offset="0.6" stop-color="#8a6a3a" stop-opacity="0" /><stop offset="1" stop-color="#6b4f28" stop-opacity="0.35" />
         </radialGradient>
+        <!-- blue-green mineral pigments over an ochre ground -->
+        <linearGradient :id="uid + 'gm'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" :stop-color="pal.top" /><stop offset="0.35" :stop-color="pal.mid" />
+          <stop offset="0.75" :stop-color="pal.low" stop-opacity="0.9" /><stop offset="1" :stop-color="silk[1]" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient :id="uid + 'gf'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6d8ea6" stop-opacity="0.7" /><stop offset="0.6" stop-color="#8fa79a" stop-opacity="0.5" />
+          <stop offset="1" :stop-color="silk[1]" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient :id="uid + 'gs'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbf8f0" /><stop offset="0.4" stop-color="#e9e6de" />
+          <stop offset="0.75" stop-color="#9fb0b8" stop-opacity="0.8" /><stop offset="1" :stop-color="silk[1]" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient :id="uid + 'gb'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" :stop-color="pal.bank" /><stop offset="0.5" stop-color="#d4b77e" /><stop offset="1" stop-color="#c9a466" />
+        </linearGradient>
+        <linearGradient :id="uid + 'gsb'" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7f4ec" /><stop offset="1" stop-color="#d9d6cc" />
+        </linearGradient>
+        <linearGradient :id="uid + 'grock'" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#3a342a" /><stop offset="0.45" stop-color="#8a7350" /><stop offset="1" stop-color="#c7a56c" /></linearGradient>
+        <radialGradient :id="uid + 'glow'"><stop offset="0" stop-color="#ffb066" stop-opacity="0.7" /><stop offset="1" stop-color="#ffb066" stop-opacity="0" /></radialGradient>
+        <radialGradient :id="uid + 'peach'" cx="0.35" cy="0.3"><stop offset="0" stop-color="#fde3cf" /><stop offset="0.6" stop-color="#f0a284" /><stop offset="1" stop-color="#d65f50" /></radialGradient>
+        <radialGradient :id="uid + 'moon'"><stop offset="0.5" stop-color="#fbf6e4" /><stop offset="0.62" stop-color="#fbf6e4" stop-opacity="0.35" /><stop offset="1" stop-color="#fbf6e4" stop-opacity="0" /></radialGradient>
       </defs>
-      <rect width="800" height="260" :fill="`url(#${uid}sky)`" />
-      <circle :cx="sunX" cy="78" r="70" :fill="`url(#${uid}sun)`" />
-      <circle :cx="sunX" cy="78" r="34" :fill="cfg.sun" />
-      <text x="770" y="205" text-anchor="end" class="big-glyph" :fill="cfg.hills[0]" fill-opacity="0.16">{{ cfg.glyph }}</text>
 
-      <!-- motif: clouds / moon / snow are drawn behind the hills -->
-      <g v-if="cfg.motif === 'clouds'" class="drift">
-        <path v-for="c in cloudsPts" :key="c.x" :d="cloud(c.x, c.y, c.s)" fill="#fff" fill-opacity="0.75" stroke="#fff" stroke-width="2" />
-      </g>
-      <g v-if="cfg.motif === 'moon'">
-        <circle v-for="(s, i) in stars" :key="i" :cx="s[0]" :cy="s[1]" :r="s[2]" fill="#fff" fill-opacity="0.8" class="twinkle" :style="{ animationDelay: i * 0.3 + 's' }" />
-      </g>
+      <!-- silk -->
+      <rect width="800" height="320" :fill="`url(#${uid}silk)`" />
+      <rect width="800" height="320" :filter="`url(#${uid}stain)`" />
 
-      <path v-for="(d, i) in hills" :key="i" :d="d" :fill="cfg.hills[i]" :fill-opacity="0.92" />
-      <rect y="150" width="800" height="110" :fill="`url(#${uid}mist)`" />
+      <!-- the low sun of the court painters -->
+      <circle v-if="!night" :cx="sunX" cy="70" r="16" fill="#c8402e" fill-opacity="0.55" />
 
-      <g v-if="cfg.motif === 'lanterns'">
-        <path d="M0 18 Q200 60 400 26 T800 30" fill="none" stroke="#3a3346" stroke-opacity="0.45" stroke-width="1.5" />
-        <g v-for="(l, i) in lanterns" :key="i" :transform="`translate(${l[0]}, ${l[1]})`" class="sway" :style="{ animationDelay: i * 0.4 + 's' }">
-          <line x1="0" y1="-8" x2="0" y2="0" stroke="#3a3346" stroke-opacity="0.5" />
-          <ellipse cx="0" cy="14" rx="12" ry="15" :fill="i % 2 ? '#f08a7e' : '#f6b26b'" />
-          <rect x="-6" y="-2" width="12" height="4" fill="#3a3346" fill-opacity="0.6" />
-          <rect x="-6" y="27" width="12" height="4" fill="#3a3346" fill-opacity="0.6" />
-          <line x1="0" y1="31" x2="0" y2="42" stroke="#e2574c" stroke-width="2" />
-        </g>
+      <g v-html="art.base" />
+
+      <!-- night: an indigo wash over the whole silk, then the lights -->
+      <rect v-if="night" width="800" height="320" fill="#1d2a55" fill-opacity="0.36" style="mix-blend-mode: multiply" />
+      <g v-if="night">
+        <circle :cx="sunX" cy="64" r="40" :fill="`url(#${uid}moon)`" />
       </g>
-      <g v-if="cfg.motif === 'boat'">
-        <path d="M0 214 Q200 204 400 214 T800 212 V260 H0Z" fill="#9fd0ef" fill-opacity="0.7" />
-        <g transform="translate(300, 200)" class="bob">
-          <path d="M-60 8 Q0 24 60 8 L50 0 L-50 0 Z" fill="#5b4a6e" />
-          <path d="M-8 0 L-6 -38 L18 0 Z" fill="#f8eedb" />
-          <circle cx="30" cy="-10" r="7" fill="#3a3346" />
-          <path d="M18 -12 L42 -12 L30 -24 Z" fill="#c9a26b" />
-        </g>
+      <g v-html="art.lights" />
+
+      <rect width="800" height="320" :filter="`url(#${uid}weave)`" />
+      <rect width="800" height="320" :fill="`url(#${uid}vig)`" />
+
+      <!-- inscription: four-character poem, signature and seals -->
+      <g :transform="`translate(${inscriptionX}, 0)`">
+        <text v-for="(ch, i) in poem" :key="i" x="0" :y="44 + i * 30" text-anchor="middle" class="poem" :fill="night ? '#efe6d2' : '#2a2620'" fill-opacity="0.88">{{ ch }}</text>
+        <text v-for="(ch, i) in sign" :key="'s' + i" :x="inscriptionX > 400 ? -26 : 26" :y="40 + i * 13" text-anchor="middle" class="sign" :fill="night ? '#efe6d2' : '#2a2620'" fill-opacity="0.7">{{ ch }}</text>
+        <rect x="-11" :y="44 + poem.length * 30 - 14" width="22" height="22" rx="2" fill="#b8322a" fill-opacity="0.9" />
+        <text x="0" :y="44 + poem.length * 30 + 3" text-anchor="middle" class="seal-t">{{ cfg.glyph }}</text>
       </g>
-      <g v-if="cfg.motif === 'pines'">
-        <g v-for="(p, i) in pines" :key="i" :transform="`translate(${p[0]}, ${p[1]}) scale(${p[2]})`">
-          <rect x="-2" y="0" width="4" height="22" fill="#4b3b3b" />
-          <path d="M0 -40 L18 -8 L-18 -8 Z M0 -28 L22 4 L-22 4 Z" :fill="cfg.hills[0]" />
-        </g>
+      <!-- collector's seals in the far corner -->
+      <g :transform="`translate(${inscriptionX > 400 ? 46 : 742}, 22)`" opacity="0.75">
+        <rect x="-8" y="0" width="16" height="16" fill="none" stroke="#b8322a" stroke-width="1.6" />
+        <text x="0" y="12.5" text-anchor="middle" class="seal-s">珍</text>
+        <rect x="-7" y="22" width="14" height="14" rx="7" fill="#b8322a" fill-opacity="0.85" />
+        <text x="0" y="33" text-anchor="middle" class="seal-s" fill="#fff4ea">玩</text>
       </g>
-      <g v-if="cfg.motif === 'flags'">
-        <path d="M60 60 Q400 130 760 70" fill="none" stroke="#3a3346" stroke-opacity="0.4" />
-        <rect v-for="(f, i) in flags" :key="i" :x="f[0]" :y="f[1]" width="16" height="20" :fill="['#9fd0ef', '#fff', '#f08a7e', '#7cc6b5', '#f6dd9a'][i % 5]" class="sway" :style="{ animationDelay: i * 0.15 + 's' }" />
-      </g>
-      <g v-if="cfg.motif === 'pagoda'" transform="translate(600, 112)">
-        <rect x="-26" y="60" width="52" height="40" :fill="cfg.hills[0]" />
-        <path d="M-46 64 Q0 44 46 64 L30 52 L-30 52 Z" fill="#3a3346" fill-opacity="0.75" />
-        <rect x="-20" y="22" width="40" height="30" :fill="cfg.hills[0]" />
-        <path d="M-38 26 Q0 8 38 26 L24 14 L-24 14 Z" fill="#3a3346" fill-opacity="0.75" />
-        <rect x="-14" y="-8" width="28" height="22" :fill="cfg.hills[0]" />
-        <path d="M-30 -4 Q0 -20 30 -4 L18 -14 L-18 -14 Z" fill="#3a3346" fill-opacity="0.75" />
-        <line x1="0" y1="-14" x2="0" y2="-34" stroke="#3a3346" stroke-width="3" />
-      </g>
-      <g v-if="cfg.motif === 'crane'" class="glide">
-        <path d="M0 0 Q-30 -26 -70 -18 Q-40 -10 -18 4 Q-50 10 -80 30 Q-30 22 0 8 L40 4 L52 -2 L40 0 Z" fill="#fff" stroke="#3a3346" stroke-width="1.5" />
-        <circle cx="46" cy="-1" r="3" fill="#e2574c" />
-      </g>
-      <g v-if="cfg.motif === 'snow'">
-        <circle v-for="(s, i) in snow" :key="i" :cx="s[0]" :cy="s[1]" :r="s[2]" fill="#fff" class="fall" :style="{ animationDelay: (i % 9) * 0.6 + 's', animationDuration: 5 + (i % 5) + 's' }" />
-      </g>
-      <path d="M0 250 Q400 236 800 250 V260 H0Z" :fill="cfg.hills[2]" fill-opacity="0.5" />
     </svg>
   </div>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useQuasar } from 'quasar'
 import { SCENES } from 'src/data/story/structure'
+import { paint } from 'src/art/shanshui'
 
 const props = defineProps({
   scene: { type: String, default: 'river' },
-  height: { type: String, default: '200px' }
+  height: { type: String, default: '240px' }
 })
+const $q = useQuasar()
 
 const uid = 's' + Math.random().toString(36).slice(2, 8)
+const SNOW = ['bagua', 'duel', 'endFall', 'drunken']
+const AUTUMN = ['tigerGate', 'returnRiver', 'pavilion', 'endJustice', 'pilgrims']
+
 const cfg = computed(() => SCENES[props.scene] || SCENES.river)
-
-// deterministic pseudo-random per scene
-function rng (seed) {
-  let s = seed
-  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 }
-}
 const seed = computed(() => [...props.scene].reduce((a, c) => a + c.charCodeAt(0) * 31, 7))
-const sunX = computed(() => 140 + (seed.value % 5) * 110)
+const night = computed(() => {
+  const n = parseInt(cfg.value.sky[0].slice(1), 16)
+  return ((n >> 16) + ((n >> 8) & 255) + (n & 255)) / 3 < 90
+})
+const poem = computed(() => [...(cfg.value.poem || '')])
+const sign = [...'昆仑山人']
+const sunX = computed(() => 150 + (seed.value % 5) * 80)
+const inscriptionX = computed(() => (['plum', 'peach'].includes(cfg.value.motif) || sunX.value > 400 ? 100 : 700))
 
-const hills = computed(() => {
-  const r = rng(seed.value)
-  const layers = []
-  const bases = [120, 160, 200]
-  for (let L = 0; L < 3; L++) {
-    let d = `M0 260 L0 ${bases[L]}`
-    const peaks = 4 + L * 2
-    for (let i = 1; i <= peaks; i++) {
-      const x = (i / peaks) * 800
-      const px = x - 800 / peaks / 2 + (r() - 0.5) * 40
-      const py = bases[L] - 30 - r() * (90 - L * 22)
-      d += ` Q${px.toFixed(0)} ${py.toFixed(0)} ${x.toFixed(0)} ${(bases[L] + (r() - 0.5) * 20).toFixed(0)}`
-    }
-    d += ' L800 260 Z'
-    layers.push(d)
-  }
-  return layers
+const silk = ['#efe3c4', '#e3d1a4']
+// scene tint nudges the mineral greens: warmer for temples, cooler for lakes and snow
+const pal = computed(() => {
+  const m = cfg.value.motif
+  if (m === 'pagoda' || AUTUMN.includes(props.scene)) return { top: '#5c8166', mid: '#9aa56a', low: '#d2a868', bank: '#b9a86e' }
+  if (m === 'crane' || m === 'clouds') return { top: '#4f7f86', mid: '#79a294', low: '#c9b98a', bank: '#a9b083' }
+  return { top: '#4f7f62', mid: '#86a868', low: '#d0b277', bank: '#a8ad72' }
 })
 
-const cloud = (x, y, s) => `M${x} ${y} q${8 * s} ${-14 * s} ${20 * s} ${-4 * s} q${10 * s} ${-12 * s} ${22 * s} 0 q${14 * s} ${-2 * s} ${10 * s} ${10 * s} z`
-const cloudsPts = [{ x: 80, y: 70, s: 3 }, { x: 420, y: 46, s: 2.4 }, { x: 640, y: 90, s: 2 }]
-const stars = Array.from({ length: 26 }, (_, i) => [(i * 137) % 800, 10 + ((i * 53) % 110), 0.8 + (i % 3) * 0.6])
-const lanterns = [[90, 34], [210, 50], [330, 40], [470, 30], [590, 28], [720, 34]]
-const pines = [[60, 210, 1.2], [110, 220, 0.9], [690, 205, 1.3], [740, 222, 1], [170, 228, 0.7]]
-const flags = Array.from({ length: 16 }, (_, i) => { const x = 80 + i * 44; const tt = (x - 60) / 700; return [x, 60 + tt * (1 - tt) * 4 * 30 + (tt * 10)] })
-const snow = Array.from({ length: 40 }, (_, i) => [(i * 97) % 800, (i * 41) % 200, 1 + (i % 3)])
+const art = computed(() => paint(props.scene, { ...cfg.value, night: night.value, snow: SNOW.includes(props.scene), autumn: AUTUMN.includes(props.scene) }, uid))
 </script>
 
 <style scoped>
-.scene-art { width: 100%; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; }
+.scene-art { width: 100%; aspect-ratio: 5 / 2; max-height: 360px; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: #e3d1a4; }
 .scene-art svg { width: 100%; height: 100%; display: block; }
-.big-glyph { font-family: var(--brush-font); font-size: 220px; }
-.sway { animation: sway 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
+.scene-art.dim svg { filter: brightness(0.82) saturate(0.92); }
+.poem { font-family: var(--brush-font); font-size: 27px; }
+.sign { font-family: var(--brush-font); font-size: 11px; }
+.seal-t { font-family: var(--brush-font); font-size: 15px; fill: #fff4ea; }
+.seal-s { font-family: var(--brush-font); font-size: 11px; fill: #b8322a; }
+:deep(.sway) { animation: sway 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: top center; }
 @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-.bob { animation: bob 3s ease-in-out infinite; }
-@keyframes bob { 0%, 100% { transform: translate(300px, 200px); } 50% { transform: translate(300px, 204px) rotate(1deg); } }
-.drift { animation: drift 18s ease-in-out infinite alternate; }
-@keyframes drift { from { transform: translateX(-20px); } to { transform: translateX(30px); } }
-.glide { animation: glide 14s ease-in-out infinite alternate; }
-@keyframes glide { from { transform: translate(180px, 90px) scale(0.9); } to { transform: translate(520px, 60px) scale(1); } }
-.twinkle { animation: twinkle 2.4s ease-in-out infinite; }
-@keyframes twinkle { 50% { opacity: 0.2; } }
-.fall { animation: fall 6s linear infinite; }
-@keyframes fall { from { transform: translateY(-40px); } to { transform: translateY(240px); } }
+:deep(.bob) { animation: bob 3s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+:deep(.drift) { animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
+:deep(.fall) { animation: fall 7s linear infinite; }
+@keyframes fall { from { transform: translateY(-30px); } to { transform: translateY(330px); } }
+@media (prefers-reduced-motion: reduce) { :deep(.sway), :deep(.bob), :deep(.drift), :deep(.fall) { animation: none; } }
 </style>

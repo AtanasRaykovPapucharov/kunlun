@@ -22,20 +22,27 @@
         <!-- river & lake -->
         <path :d="riverD" fill="none" :stroke="dark ? '#7fb8e0' : '#79bfe0'" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
         <path :d="riverD" fill="none" :stroke="dark ? '#a9d6f2' : '#bfe3f4'" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 14" />
-        <ellipse :cx="LAKE.x * S" :cy="LAKE.y * S" :rx="LAKE.r * S" :ry="LAKE.r * S * 0.72" :fill="dark ? '#5d93c4' : '#9fd3ee'" :stroke="dark ? '#a9d6f2' : '#5aa5cf'" stroke-width="2" />
+        <ellipse :cx="X(LAKE.x)" :cy="Y(LAKE.y)" :rx="LAKE.r / EXT.span * S" :ry="LAKE.r / EXT.span * S * 0.72" :fill="dark ? '#5d93c4' : '#9fd3ee'" :stroke="dark ? '#a9d6f2' : '#5aa5cf'" stroke-width="2" />
         <!-- pilgrim path -->
         <path :d="pathD" fill="none" :stroke="dark ? '#191a2c' : '#fffaf2'" stroke-width="7" stroke-linecap="round" stroke-opacity="0.8" />
         <path :d="pathD" fill="none" stroke="#e2574c" stroke-width="3" stroke-linecap="round" stroke-dasharray="9 7" />
         <path v-if="travelledD" :d="travelledD" fill="none" stroke="#e2574c" stroke-width="4.5" stroke-linecap="round" />
       </g>
 
+      <!-- the town of Baishui: wall, gates, blocks, river through it -->
+      <g :transform="`translate(${X(TOWN.x)}, ${Y(TOWN.y)})`" class="town">
+        <rect :x="-townR" :y="-townR" :width="townR * 2" :height="townR * 2" :fill="dark ? 'rgba(60,55,90,0.5)' : 'rgba(250,240,228,0.55)'" :stroke="dark ? '#e9e2ff' : '#6b5a52'" stroke-width="3" rx="2" />
+        <rect v-for="(b, k) in townBlocks" :key="k" :x="b[0] * townR - townR * 0.1" :y="b[1] * townR - townR * 0.08" :width="townR * 0.2" :height="townR * 0.16" :fill="k % 5 === 0 ? '#c9473f' : (dark ? '#8a83b0' : '#b8a99a')" rx="1" />
+        <rect v-for="(g2, k) in [[0, -1], [0, 1], [-1, 0], [1, 0]]" :key="'g' + k" :x="g2[0] * townR - 5" :y="g2[1] * townR - 5" width="10" height="10" fill="#c9473f" />
+      </g>
+
       <!-- summit -->
-      <g :transform="`translate(${SUMMIT.x * S}, ${SUMMIT.y * S})`">
+      <g :transform="`translate(${X(SUMMIT.x)}, ${Y(SUMMIT.y)})`">
         <path d="M-13 9 L0 -14 L13 9 Z" fill="#fffaf2" stroke="#3a3346" stroke-width="2" />
       </g>
 
       <!-- stations -->
-      <g v-for="(s, i) in stations" :key="s.id" class="station" :class="statusOf(s.id)" :transform="`translate(${s.x * S}, ${s.y * S})`" tabindex="0" role="button" @click="emit('select', s.id)" @keydown.enter="emit('select', s.id)">
+      <g v-for="(s, i) in stations" :key="s.id" class="station" :class="statusOf(s.id)" :transform="`translate(${X(s.x)}, ${Y(s.y)})`" tabindex="0" role="button" @click="emit('select', s.id)" @keydown.enter="emit('select', s.id)">
         <circle v-if="s.id === current" r="34" fill="url(#pulse)" class="pulse" />
         <circle r="20" :fill="statusOf(s.id) === 'locked' ? (dark ? '#3b3d5c' : '#e7e1d8') : s.color" :stroke="selected === s.id ? '#e2574c' : (dark ? '#f1eadf' : '#3a3346')" :stroke-width="selected === s.id ? 4 : 2" />
         <text y="8" text-anchor="middle" class="glyph" :fill="statusOf(s.id) === 'locked' ? '#9a93a8' : '#3a3346'">{{ s.glyph }}</text>
@@ -79,7 +86,7 @@
 import { computed, onMounted, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { contours } from 'd3-contour'
-import { heightGrid, pilgrimPath, RIVER, LAKE, SUMMIT, MAP_KM, MIN_ALT, MAX_ALT } from 'src/three/terrain'
+import { heightGridExt, pilgrimPath, RIVER, LAKE, SUMMIT, TOWN, EXT, MAP_KM, MIN_ALT, MAX_ALT } from 'src/three/terrain'
 import { useSettingsStore } from 'stores/settings'
 
 const props = defineProps({
@@ -96,12 +103,15 @@ const settings = useSettingsStore()
 const dark = computed(() => settings.dark)
 
 const S = 1000
-const N = 150
-const scale10 = (S / MAP_KM) * 10
+const N = 190
+const scale10 = (S / (MAP_KM * EXT.span)) * 10
+// map units → SVG pixels over the full map (town included)
+const X = (x) => ((x - EXT.x0) / EXT.span) * S
+const Y = (y) => ((y - EXT.y0) / EXT.span) * S
 
 // cached grid
 let GRID = null
-const grid = () => (GRID ||= heightGrid(N))
+const grid = () => (GRID ||= heightGridExt(N))
 
 const LIGHT = ['#a9dcc0', '#bde4b4', '#d4e8ad', '#e8e6a8', '#f4dba6', '#f6cba4', '#f0b9a8', '#e6b2be', '#d5b6dd', '#dccdf0', '#ece6f8', '#f8f6fd', '#ffffff']
 const DARK = ['#2e5755', '#3a6158', '#4a6a58', '#5c6d58', '#6f6c5c', '#7a6461', '#7b5b67', '#735a7a', '#6b6290', '#7d78aa', '#9c99c6', '#c4c2e2', '#e6e6f6']
@@ -128,7 +138,7 @@ function ringsToPath (coords) {
 onMounted(() => {
   const g = grid()
   const thresholds = []
-  for (let a = 1000; a < MAX_ALT; a += 250) thresholds.push(a)
+  for (let a = 500; a < MAX_ALT; a += 250) thresholds.push(a)
   const cs = contours().size([N + 1, N + 1]).thresholds(thresholds)(Array.from(g))
   geoms.value = cs.map(c => ({ value: c.value, d: ringsToPath(c.coordinates), index: c.value % 1000 === 0 }))
   // hillshade
@@ -136,7 +146,7 @@ onMounted(() => {
   const cv = document.createElement('canvas'); cv.width = M; cv.height = M
   const ctx = cv.getContext('2d')
   const img = ctx.createImageData(M, M)
-  const cell = (MAP_KM * 1000) / N
+  const cell = (MAP_KM * EXT.span * 1000) / N
   const lx = -0.6; const ly = -0.6; const lz = 0.55
   const ln = Math.hypot(lx, ly, lz)
   for (let j = 0; j < M; j++) {
@@ -158,10 +168,10 @@ onMounted(() => {
 
 const bands = computed(() => geoms.value.map(b => ({ ...b, fill: tint(b.value + 125) })))
 
-const line = (pts) => 'M' + pts.map(([x, y]) => `${(x * S).toFixed(1)},${(y * S).toFixed(1)}`).join('L')
+const line = (pts) => 'M' + pts.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join('L')
 const riverD = computed(() => {
   // smooth river with quadratic segments
-  const p = RIVER.map(([x, y]) => [x * S, y * S])
+  const p = RIVER.map(([x, y]) => [X(x), Y(y)])
   let d = `M${p[0][0]},${p[0][1]}`
   for (let i = 1; i < p.length - 1; i++) {
     const mx = (p[i][0] + p[i + 1][0]) / 2; const my = (p[i][1] + p[i + 1][1]) / 2
@@ -183,7 +193,17 @@ function statusOf (id) {
   return 'locked'
 }
 // alternate label sides; the crowded upper stations go left/right
-const side = (i) => [1, 1, 1, -1, 1, -1, 1, -1, 1][i] ?? 1
+const side = (i) => [1, 1, 1, 1, -1, 1, -1, 1, -1, 1][i] ?? 1
+// town plan: city wall, gate towers and blocks of houses
+const townR = computed(() => (TOWN.r * 0.92 / EXT.span) * S)
+const townBlocks = (() => {
+  const out = []
+  for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
+    if (i === 0 || j === 0) continue
+    out.push([i * 0.27, j * 0.27])
+  }
+  return out
+})()
 </script>
 
 <style scoped>

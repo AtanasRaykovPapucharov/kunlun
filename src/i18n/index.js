@@ -11,7 +11,7 @@ const bg = {
     drag: 'Завърти героя с пръст или мишка',
     moves: 'Движения',
     formRun: 'Изпълни катата', formStop: 'Спри', formInfo: '{n} движения → поздрав', formHint: 'Влачи ⠿ за подредба · отметката включва движението в катата', formEmpty: 'Избери поне едно движение за катата', include: 'Включи в катата',
-    feat1: 'Книга-игра', feat1d: '40+ сцени, 5 финала, избори с последици',
+    feat1: 'Книга-игра', feat1d: '48 сцени, 9 глави, 5 финала, избори с последици',
     feat2: 'Осем стила', feat2d: 'Истински уроци по кунг-фу с таймер и дневник',
     feat3: 'Жива карта', feat3d: 'Топографска карта и 3D планина с храмовете',
     hero: 'Ли Юн, 19 г., чирак-калиграф от град Байшуей'
@@ -42,7 +42,7 @@ const bg = {
   stats: { chi: 'Ци', chiLong: 'Ци — жизнена сила', wisdom: 'Мъдрост', styles: 'Стилове', scrolls: 'Свитъци' },
   map: {
     title: 'Планината Кунлун',
-    subtitle: 'Пътят на поклонниците от брода до Храма на Празното небе',
+    subtitle: 'От град Байшуей по реката и поклонническия път до Храма на Празното небе',
     tab2d: 'Карта', tab3d: '3D планина',
     altitude: 'Надм. височина',
     legend: 'Легенда',
@@ -61,11 +61,12 @@ const bg = {
     peak: 'Връх'
   },
   stations: {
-    river: 'Бродът на Бай', foothills: 'Подножието',
+    town: 'Байшуей', river: 'Бродът на Бай', foothills: 'Подножието',
     stoneRoot: 'Храм на Каменния корен', whiteCrane: 'Езерото на Белия жерав', cloudHand: 'Скит на Облачната ръка',
     tigerGate: 'Портата на Тигъра', drunkenImmortal: 'Пияния безсмъртен', eightDirections: 'Кръгът на осемте посоки', emptySky: 'Храм на Празното небе'
   },
   stationDesc: {
+    town: 'Градът на каналите и фенерите. Тук живееше учителят Уей, тук управлява Черният лотос.',
     river: 'Тук реката се ражда от ледниците. Лодкарят Бай оставя бегълците.',
     foothills: 'Последното селище. По портите — обяви за издирване.',
     stoneRoot: 'Монахът Хуейминг. Шаолински стойки и празната чаша на Чан.',
@@ -146,7 +147,7 @@ const en = {
     drag: 'Drag to turn the hero',
     moves: 'Moves',
     formRun: 'Perform the form', formStop: 'Stop', formInfo: '{n} moves → salute', formHint: 'Drag ⠿ to reorder · the tick puts a move into the form', formEmpty: 'Pick at least one move for the form', include: 'Include in the form',
-    feat1: 'Gamebook', feat1d: '40+ scenes, 5 endings, choices that matter',
+    feat1: 'Gamebook', feat1d: '48 scenes, 9 chapters, 5 endings, choices that matter',
     feat2: 'Eight styles', feat2d: 'Real kung fu lessons with timer and log',
     feat3: 'Living map', feat3d: 'Topographic map and a 3D mountain with its temples',
     hero: 'Li Yun, 19, a calligrapher’s apprentice from Baishui'
@@ -177,7 +178,7 @@ const en = {
   stats: { chi: 'Qi', chiLong: 'Qi — life force', wisdom: 'Wisdom', styles: 'Styles', scrolls: 'Scrolls' },
   map: {
     title: 'Mount Kunlun',
-    subtitle: 'The pilgrim road from the ford to the Temple of Empty Sky',
+    subtitle: 'From the town of Baishui up the river and the pilgrim road to the Temple of Empty Sky',
     tab2d: 'Map', tab3d: '3D mountain',
     altitude: 'Altitude',
     legend: 'Legend',
@@ -196,11 +197,12 @@ const en = {
     peak: 'Peak'
   },
   stations: {
-    river: 'Bai’s Ford', foothills: 'The Foothills',
+    town: 'Baishui', river: 'Bai’s Ford', foothills: 'The Foothills',
     stoneRoot: 'Temple of the Stone Root', whiteCrane: 'White Crane Lake', cloudHand: 'Cloud Hand Hermitage',
     tigerGate: 'Tiger Gate', drunkenImmortal: 'The Drunken Immortal', eightDirections: 'Circle of Eight Directions', emptySky: 'Temple of Empty Sky'
   },
   stationDesc: {
+    town: 'The town of canals and lanterns. Master Wei lived here; the Black Lotus rules it.',
     river: 'Where the river is born from the glaciers. Bai the boatman leaves fugitives here.',
     foothills: 'The last village. Wanted posters on every gate.',
     stoneRoot: 'Monk Huiming. Shaolin stances and the empty cup of Chan.',
@@ -281,7 +283,7 @@ const es = {
     drag: 'Arrastra para girar al héroe',
     moves: 'Movimientos',
     formRun: 'Ejecutar la forma', formStop: 'Parar', formInfo: '{n} movimientos → saludo', formHint: 'Arrastra ⠿ para reordenar · la marca incluye el movimiento en la forma', formEmpty: 'Elige al menos un movimiento para la forma', include: 'Incluir en la forma',
-    feat1: 'Librojuego', feat1d: 'Más de 40 escenas, 5 finales, decisiones con consecuencias',
+    feat1: 'Librojuego', feat1d: '48 escenas, 9 capítulos, 5 finales, decisiones con consecuencias',
     feat2: 'Ocho estilos', feat2d: 'Lecciones reales de kung fu con temporizador y diario',
     feat3: 'Mapa vivo', feat3d: 'Mapa topográfico y montaña 3D con sus templos',
     hero: 'Li Yun, 19 años, aprendiz de calígrafo de Baishui'
@@ -312,7 +314,7 @@ const es = {
   stats: { chi: 'Qi', chiLong: 'Qi — fuerza vital', wisdom: 'Sabiduría', styles: 'Estilos', scrolls: 'Pergaminos' },
   map: {
     title: 'Monte Kunlun',
-    subtitle: 'El camino de los peregrinos, del vado al Templo del Cielo Vacío',
+    subtitle: 'De la ciudad de Baishui, río arriba y por el camino de los peregrinos, hasta el Templo del Cielo Vacío',
     tab2d: 'Mapa', tab3d: 'Montaña 3D',
     altitude: 'Altitud',
     legend: 'Leyenda',
@@ -331,11 +333,12 @@ const es = {
     peak: 'Cima'
   },
   stations: {
-    river: 'El vado de Bai', foothills: 'Las estribaciones',
+    town: 'Baishui', river: 'El vado de Bai', foothills: 'Las estribaciones',
     stoneRoot: 'Templo de la Raíz de Piedra', whiteCrane: 'Lago de la Grulla Blanca', cloudHand: 'Ermita de la Mano de Nube',
     tigerGate: 'Puerta del Tigre', drunkenImmortal: 'El Inmortal Borracho', eightDirections: 'Círculo de las Ocho Direcciones', emptySky: 'Templo del Cielo Vacío'
   },
   stationDesc: {
+    town: 'La ciudad de canales y farolillos. Aquí vivía el maestro Wei; aquí manda el Loto Negro.',
     river: 'Aquí nace el río de los glaciares. El barquero Bai deja a los fugitivos.',
     foothills: 'La última aldea. Carteles de búsqueda en cada puerta.',
     stoneRoot: 'El monje Huiming. Posturas Shaolin y la taza vacía del Chan.',
@@ -416,7 +419,7 @@ const zh = {
     drag: '拖动以旋转主角',
     moves: '招式',
     formRun: '演练套路', formStop: '停止', formInfo: '{n} 个招式 → 抱拳礼', formHint: '拖动 ⠿ 调整顺序 · 勾选即加入套路', formEmpty: '请至少选择一个招式', include: '加入套路',
-    feat1: '互动小说', feat1d: '四十余个场景，五种结局，抉择决定命运',
+    feat1: '互动小说', feat1d: '48 个场景，9 章，五种结局，抉择决定命运',
     feat2: '八种拳法', feat2d: '真实的功夫课程，附计时器与训练日志',
     feat3: '活地图', feat3d: '等高线地图与三维昆仑山及其寺庙',
     hero: '李云，十九岁，白水镇的书法学徒'
@@ -447,7 +450,7 @@ const zh = {
   stats: { chi: '气', chiLong: '气 · 生命力', wisdom: '智慧', styles: '拳法', scrolls: '卷轴' },
   map: {
     title: '昆仑山',
-    subtitle: '从渡口到空天寺的朝圣之路',
+    subtitle: '从白水镇溯河而上，沿朝圣之路直到空天寺',
     tab2d: '地图', tab3d: '三维山景',
     altitude: '海拔',
     legend: '图例',
@@ -466,11 +469,12 @@ const zh = {
     peak: '主峰'
   },
   stations: {
-    river: '白老渡口', foothills: '山脚村',
+    town: '白水镇', river: '白老渡口', foothills: '山脚村',
     stoneRoot: '石根寺', whiteCrane: '白鹤湖', cloudHand: '云手庵',
     tigerGate: '虎门', drunkenImmortal: '醉仙居', eightDirections: '八方圈', emptySky: '空天寺'
   },
   stationDesc: {
+    town: '运河与花灯之城。魏师父曾住在这里，黑莲会在此横行。',
     river: '河水从冰川中诞生之处。船夫白老在此放下逃亡者。',
     foothills: '最后的村落，每道门上都贴着通缉令。',
     stoneRoot: '慧明和尚。少林步型与禅宗的空杯。',

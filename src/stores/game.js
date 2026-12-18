@@ -29,7 +29,12 @@ export const useGameStore = defineStore('game', {
 
   getters: {
     current: (s) => NODES[s.node],
-    chapter: (s) => NODES[s.node]?.chapter ?? 0,
+    // a fall in the snow belongs to the chapter where it happened, not to the summit
+    chapter: (s) => {
+      const n = NODES[s.node]
+      if (n?.ending === 'fall' && s.checkpoint) return NODES[s.checkpoint.node]?.chapter ?? 0
+      return n?.chapter ?? 0
+    },
     chapterInfo () { return CHAPTERS[this.chapter] },
     isEnding: (s) => !!NODES[s.node]?.ending,
     maxChi: () => MAX_CHI,

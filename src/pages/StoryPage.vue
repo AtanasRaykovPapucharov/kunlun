@@ -2,7 +2,7 @@
   <q-page class="page-wrap story-page">
     <!-- not started -->
     <div v-if="!game.started" class="silk-card overflow-hidden intro">
-      <SceneArt scene="town" height="220px" />
+      <SceneArt scene="town" height="250px" />
       <div class="q-pa-lg text-center">
         <h2 class="intro-title">{{ t('app.title') }}</h2>
         <p class="ink-soft q-mt-sm">{{ t('story.noGame') }}</p>
@@ -48,7 +48,7 @@
 
       <transition name="fade-up" mode="out-in">
         <article :key="game.node + locale" class="silk-card story-card overflow-hidden q-mt-md">
-          <SceneArt :scene="node.scene" :height="$q.screen.lt.sm ? '150px' : '210px'" />
+          <SceneArt :scene="node.scene" :height="$q.screen.lt.sm ? '180px' : '250px'" />
           <div class="story-body">
             <div v-if="node.ending" class="ending-badge" :class="endingTone">
               <span class="brush">{{ endingGlyph }}</span>
@@ -124,7 +124,7 @@ const node = computed(() => game.current)
 const text = computed(() => story.value.nodes[game.node] || { title: '', text: [], choices: [] })
 const reqs = computed(() => node.value.choices.map(c => game.reqState(c)))
 const chapterGlyph = computed(() => CHAPTERS[game.chapter]?.glyph)
-const chapterLabel = computed(() => game.chapter === 0 ? t('story.prologue') : (locale.value === 'zh' ? `第${'一二三四五六七'[game.chapter - 1]}章` : `${t('story.chapter')} ${game.chapter}`))
+const chapterLabel = computed(() => game.chapter === 0 ? t('story.prologue') : (locale.value === 'zh' ? `第${'一二三四五六七八'[game.chapter - 1]}章` : `${t('story.chapter')} ${game.chapter}`))
 const endingTone = computed(() => ENDINGS.find(e => e.id === node.value.ending)?.tone)
 const endingGlyph = computed(() => ENDINGS.find(e => e.id === node.value.ending)?.glyph)
 const endingInfo = computed(() => node.value.ending ? story.value.endings[node.value.ending] : null)
@@ -171,7 +171,7 @@ watch(() => game.lastEffects, (fx) => {
 .chi-dots { display: inline-flex; gap: 3px; i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: inline-block; } i.on { background: var(--seal); } i.low { animation: blink 1.2s infinite; } }
 @keyframes blink { 50% { opacity: 0.35; } }
 
-.chapter-track { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.chapter-track { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
 .track-step {
   height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--paper-2); border: 1px solid var(--line);
   color: var(--ink-soft); font-size: 18px; transition: all 0.3s;
