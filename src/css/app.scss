@@ -1,0 +1,176 @@
+// ——— Kunlun design system: rice paper, ink and pastel silk ———
+:root {
+  --paper: #fbf3e8;
+  --paper-2: #fff9f1;
+  --card: rgba(255, 252, 246, 0.86);
+  --ink: #2f2b3a;
+  --ink-soft: #6a6378;
+  --line: rgba(47, 43, 58, 0.12);
+  --seal: #e2574c;
+  --jade: #7cc6b5;
+  --peach: #f7b7a3;
+  --lavender: #c3b4ea;
+  --butter: #f6dd9a;
+  --sky: #9fd0ef;
+  --sakura: #f4b6c8;
+  --mint: #bfe3c9;
+  --shadow: 0 10px 30px -12px rgba(120, 80, 90, 0.28);
+  --radius: 22px;
+  --story-scale: 1;
+  --head-font: 'Cormorant Garamond', 'Noto Serif SC', Georgia, serif;
+  --brush-font: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+  --body-font: 'Noto Serif', 'Noto Serif SC', Georgia, serif;
+}
+body.body--dark {
+  --paper: #191a2c;
+  --paper-2: #202238;
+  --card: rgba(36, 38, 61, 0.86);
+  --ink: #f1eadf;
+  --ink-soft: #b7b0c8;
+  --line: rgba(241, 234, 223, 0.12);
+  --seal: #f07a6e;
+  --jade: #86d3c1;
+  --peach: #f4a993;
+  --lavender: #b5a6ef;
+  --butter: #f0d488;
+  --sky: #8cc6ee;
+  --sakura: #f0a6bd;
+  --mint: #8fcaa2;
+  --shadow: 0 12px 34px -14px rgba(0, 0, 0, 0.6);
+}
+html:lang(zh) { --head-font: 'Noto Serif SC', serif; --body-font: 'Noto Serif SC', serif; }
+
+body {
+  font-family: var(--body-font);
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+.q-layout, .q-page-container { background: transparent; }
+
+// soft silk background with pastel blooms
+.silk-bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vmax 40vmax at 8% 0%, rgba(247, 183, 163, 0.35), transparent 60%),
+    radial-gradient(50vmax 40vmax at 100% 10%, rgba(195, 180, 234, 0.35), transparent 60%),
+    radial-gradient(50vmax 45vmax at 90% 100%, rgba(124, 198, 181, 0.3), transparent 60%),
+    radial-gradient(40vmax 30vmax at 0% 90%, rgba(246, 221, 154, 0.35), transparent 60%),
+    var(--paper);
+}
+body.body--dark .silk-bg {
+  background:
+    radial-gradient(60vmax 40vmax at 8% 0%, rgba(240, 122, 110, 0.16), transparent 60%),
+    radial-gradient(50vmax 40vmax at 100% 10%, rgba(181, 166, 239, 0.18), transparent 60%),
+    radial-gradient(50vmax 45vmax at 90% 100%, rgba(134, 211, 193, 0.14), transparent 60%),
+    radial-gradient(40vmax 30vmax at 0% 90%, rgba(240, 212, 136, 0.12), transparent 60%),
+    var(--paper);
+}
+.silk-bg::after {
+  content: ''; position: absolute; inset: 0; opacity: 0.5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'%3E%3Cpath d='M0 60 A30 30 0 0 1 60 60 A30 30 0 0 1 120 60 M30 60 A30 30 0 0 1 90 60 M-30 60 A30 30 0 0 1 30 60 M90 60 A30 30 0 0 1 150 60' fill='none' stroke='%23c9a98f' stroke-opacity='0.13' stroke-width='1.2'/%3E%3Cpath d='M0 30 A30 30 0 0 1 60 30 A30 30 0 0 1 120 30 M-30 30 A30 30 0 0 1 30 30 M30 30 A30 30 0 0 1 90 30 M90 30 A30 30 0 0 1 150 30' fill='none' stroke='%23c9a98f' stroke-opacity='0.08' stroke-width='1'/%3E%3C/svg%3E");
+}
+body.body--dark .silk-bg::after { opacity: 0.25; }
+
+h1, h2, h3, h4, .head { font-family: var(--head-font); font-weight: 700; letter-spacing: 0.01em; margin: 0; line-height: 1.1; }
+.brush { font-family: var(--brush-font); font-weight: 400; }
+.ink-soft { color: var(--ink-soft); }
+
+// cards
+.silk-card {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.silk-card--tint { position: relative; overflow: hidden; }
+.silk-card--tint::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+  background: linear-gradient(135deg, var(--tint, var(--peach)), transparent 65%);
+}
+
+.page-wrap { max-width: 1180px; margin: 0 auto; padding: 18px 16px 110px; }
+@media (min-width: 1024px) { .page-wrap { padding: 28px 28px 60px; } }
+
+.page-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.page-title h1 { font-size: clamp(30px, 5vw, 46px); }
+.page-title .brush { font-size: clamp(26px, 4vw, 38px); color: var(--seal); }
+
+// seal stamp
+.seal {
+  display: inline-grid; place-items: center;
+  background: var(--seal); color: #fff8f0;
+  border-radius: 10px; font-family: var(--brush-font);
+  box-shadow: inset 0 0 0 2px rgba(255, 248, 240, 0.7), inset 0 0 0 4px var(--seal);
+}
+
+// pill buttons
+.pill-btn.q-btn { border-radius: 999px; text-transform: none; font-family: var(--body-font); font-weight: 600; letter-spacing: 0; }
+.q-btn { text-transform: none; }
+
+// cloud divider
+.cloud-divider { height: 26px; opacity: 0.6; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26' viewBox='0 0 160 26'%3E%3Cpath d='M4 20 q10-14 22-4 q6-12 18-4 q10-10 18 2 M98 20 q10-14 22-4 q6-12 18-4 q10-10 18 2' fill='none' stroke='%23e2574c' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='80' cy='14' r='4' fill='%23e2574c'/%3E%3C/svg%3E") center/160px 26px no-repeat; margin: 14px 0; }
+
+// story typography
+.story-text {
+  font-size: calc(18px * var(--story-scale));
+  line-height: 1.78;
+  p { margin: 0 0 1em; text-wrap: pretty; }
+  p:first-child::first-letter {
+    font-family: var(--head-font); float: left; font-size: 3.3em; line-height: 0.85;
+    padding: 6px 10px 0 0; color: var(--seal); font-weight: 700;
+  }
+}
+html:lang(zh) .story-text { line-height: 1.95; letter-spacing: 0.02em; }
+html:lang(zh) .story-text p:first-child::first-letter { float: none; font-size: 1em; padding: 0; color: inherit; }
+
+.choice-btn {
+  width: 100%; text-align: left; justify-content: flex-start;
+  border-radius: 18px !important; padding: 12px 16px !important;
+  background: var(--paper-2) !important; color: var(--ink) !important;
+  border: 1.5px solid var(--line);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  font-size: 16px; line-height: 1.4;
+  &:hover { transform: translateY(-2px); border-color: var(--seal); box-shadow: 0 8px 18px -10px rgba(226, 87, 76, 0.6); }
+  .q-btn__content { flex-wrap: nowrap; text-align: left; }
+}
+.choice-btn.locked { opacity: 0.55; cursor: not-allowed; &:hover { transform: none; border-color: var(--line); box-shadow: none; } }
+
+// bottom nav for mobile
+.bottom-nav { background: var(--card) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); color: var(--ink); padding-bottom: env(safe-area-inset-bottom); }
+.bottom-nav .q-tab { min-height: 60px; padding: 0 4px; }
+.bottom-nav .q-tab__label { font-size: 11px; font-family: var(--body-font); text-transform: none; }
+.bottom-nav .q-tab--active { color: var(--seal); }
+
+.q-header.app-header { background: transparent; color: var(--ink); }
+.app-header .q-toolbar { min-height: 62px; }
+
+.q-tab__label { text-transform: none; }
+.q-linear-progress { border-radius: 999px; }
+
+.chip-soft { border-radius: 999px; padding: 3px 10px; font-size: 13px; background: var(--paper-2); border: 1px solid var(--line); display: inline-flex; align-items: center; gap: 6px; }
+
+.fade-up-enter-active, .fade-up-leave-active { transition: opacity 0.35s ease, transform 0.35s ease; }
+.fade-up-enter-from { opacity: 0; transform: translateY(12px); }
+.fade-up-leave-to { opacity: 0; transform: translateY(-8px); }
+
+.grid-auto { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+// dark variants for 3D stages (kept global so scoped styles can't miss them)
+body.body--dark .hero-stage {
+  background:
+    radial-gradient(70% 55% at 50% 35%, rgba(181, 166, 239, 0.25), transparent 70%),
+    linear-gradient(180deg, #2a2443 0%, #232541 55%, #1d2d35 100%) !important;
+}
+body.body--dark .lesson-page .stage {
+  background:
+    radial-gradient(70% 60% at 50% 35%, rgba(255, 255, 255, 0.08), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #191a2c) 0%, var(--paper-2) 100%) !important;
+}
+.bottom-nav .q-tab { color: var(--ink-soft); }

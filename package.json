@@ -1,0 +1,36 @@
+{
+  "name": "kunlun-gamebook",
+  "version": "1.0.0",
+  "description": "Пътят към Кунлун — книга-игра в стария Китай (Quasar + Pinia + i18n + Three.js)",
+  "productName": "Пътят към Кунлун",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "postinstall": "quasar prepare"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "@fontsource/noto-serif": "^5.3.1",
+    "@quasar/extras": "^1.16.17",
+    "d3-contour": "^4.0.2",
+    "pinia": "^3.0.3",
+    "quasar": "^2.18.1",
+    "three": "^0.180.0",
+    "vue": "^3.5.18",
+    "vue-i18n": "^11.1.11",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "@quasar/app-vite": "^2.6.2",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "sass-embedded": "^1.89.2"
+  },
+  "engines": {
+    "node": "^28 || ^26 || ^24 || ^22 || ^20",
+    "npm": ">= 6.13.4"
+  }
+}
