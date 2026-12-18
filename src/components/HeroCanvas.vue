@@ -33,7 +33,11 @@ const { scene, failed } = useThreeCanvas(canvas, wrap, (el) => new HeroScene(el,
 watch(() => props.anim, (a) => scene.value?.play(a))
 watch(() => settings.dark, (d) => scene.value?.setDark(d))
 
-defineExpose({ play: (a) => scene.value?.play(a) })
+defineExpose({
+  play: (a) => { scene.value?.stopSequence(); scene.value?.play(a) },
+  playSequence: (list, onStep, onDone) => scene.value?.playSequence(list, onStep, onDone),
+  stopSequence: () => scene.value?.stopSequence()
+})
 </script>
 
 <style scoped>

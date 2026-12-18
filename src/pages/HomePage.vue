@@ -34,7 +34,7 @@
         <div class="hero-stage">
           <div class="stage-sun" />
           <div class="stage-ring brush">昆 仑 · 武 道 · 心 法</div>
-          <HeroCanvas :anim="anim" height="100%" />
+          <HeroCanvas ref="hero" anim="salute" height="100%" />
           <div class="stage-caption">
             <div class="head">{{ t('home.hero') }}</div>
             <div class="ink-soft text-caption"><q-icon name="360" /> {{ t('home.drag') }}</div>
@@ -43,12 +43,45 @@
       </div>
 
       <div class="moves silk-card q-pa-sm q-mt-md">
-        <div class="row no-wrap items-center moves-row">
+        <div class="form-row">
           <span class="moves-label head q-px-sm">{{ t('home.moves') }}</span>
-          <button v-for="m in moves" :key="m.anim" class="move-chip" :class="{ active: anim === m.anim }" @click="anim = m.anim">
-            <span class="brush move-glyph">{{ m.glyph }}</span>{{ t('moves.' + m.key) }}
+          <!-- the form: plays every ticked move in order, then closes with the salute -->
+          <button class="form-btn" :class="{ running: formRunning }" :disabled="!formList.length && !formRunning" @click="toggleForm">
+            <span class="form-icon"><q-icon :name="formRunning ? 'stop' : 'play_arrow'" size="20px" /></span>
+            <span class="column items-start">
+              <span class="form-title"><span class="brush">套</span> {{ t('moves.kata') }} · {{ formRunning ? t('home.formStop') : t('home.formRun') }}</span>
+              <span class="form-sub">
+                <template v-if="formRunning">{{ formStep + 1 }} / {{ formList.length + 1 }} · {{ t('moves.' + current) }}</template>
+                <template v-else-if="formList.length">{{ t('home.formInfo', { n: formList.length }) }}</template>
+                <template v-else>{{ t('home.formEmpty') }}</template>
+              </span>
+            </span>
+            <span v-if="formRunning" class="form-progress" :style="{ width: ((formStep + 1) / (formList.length + 1)) * 100 + '%' }" />
           </button>
+          <button class="move-chip pinned" :class="{ active: current === 'salute' }" @click="playOne('salute')">
+            <span class="brush move-glyph">礼</span>{{ t('moves.salute') }}
+          </button>
+          <span class="form-hint ink-soft gt-xs">{{ t('home.formHint') }}</span>
         </div>
+
+        <transition-group tag="div" name="chip" class="moves-row q-mt-sm">
+          <div
+            v-for="(m, i) in settings.formMoves" :key="m.key" :data-move-idx="i"
+            class="move-chip sortable" :class="{ active: current === m.key, off: !m.on, dragging: dragIdx === i }"
+          >
+            <span
+              class="drag-handle" role="button" tabindex="0" :aria-label="t('moves.' + m.key)"
+              @pointerdown="startDrag($event, i)" @keydown.left.prevent="settings.moveForm(i, i - 1)" @keydown.right.prevent="settings.moveForm(i, i + 1)"
+            ><q-icon name="drag_indicator" size="18px" /></span>
+            <button class="chip-play" @click="playOne(m.key)">
+              <span class="brush move-glyph">{{ GLYPHS[m.key] }}</span>{{ t('moves.' + m.key) }}
+            </button>
+            <button class="tick" :class="{ on: m.on }" :aria-pressed="m.on" :title="t('home.include')" @click="settings.toggleFormMove(m.key)">
+              <q-icon :name="m.on ? 'check' : ''" size="14px" />
+            </button>
+          </div>
+        </transition-group>
+        <div class="form-hint ink-soft xs q-mt-xs q-px-sm">{{ t('home.formHint') }}</div>
       </div>
     </section>
 
@@ -71,6 +104,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import HeroCanvas from 'components/HeroCanvas.vue'
 import { useGameStore } from 'stores/game'
+import { useSettingsStore } from 'stores/settings'
 import { useContent } from 'src/composables/useContent'
 import { CHAPTERS } from 'src/data/story/structure'
 
@@ -79,19 +113,57 @@ const game = useGameStore()
 const router = useRouter()
 const { story } = useContent()
 
-const anim = ref('salute')
-const moves = [
-  { key: 'salute', anim: 'salute', glyph: '礼' },
-  { key: 'punch', anim: 'punch', glyph: '拳' },
-  { key: 'kick', anim: 'kick', glyph: '腿' },
-  { key: 'horse', anim: 'horse', glyph: '马' },
-  { key: 'crane', anim: 'crane', glyph: '鹤' },
-  { key: 'taiji', anim: 'taiji', glyph: '太' },
-  { key: 'tiger', anim: 'tiger', glyph: '虎' },
-  { key: 'drunken', anim: 'drunken', glyph: '醉' },
-  { key: 'bagua', anim: 'bagua', glyph: '卦' },
-  { key: 'kata', anim: 'kata', glyph: '套' }
-]
+const hero = ref(null)
+const settings = useSettingsStore()
+const current = ref('salute')
+const GLYPHS = {
+  punch: '拳', kick: '腿', sideKick: '踹', elbow: '肘', doublePalm: '掌', horse: '马', dropStance: '仆',
+  crane: '鹤', taiji: '太', tiger: '虎', mantis: '螂', snake: '蛇', drunken: '醉', bagua: '卦'
+}
+
+function playOne (name) {
+  formRunning.value = false
+  current.value = name
+  hero.value?.play(name)
+}
+
+// ---- the form
+const formRunning = ref(false)
+const formStep = ref(0)
+const formList = computed(() => settings.formMoves.filter(m => m.on).map(m => m.key))
+function toggleForm () {
+  if (formRunning.value) {
+    hero.value?.stopSequence(); formRunning.value = false; playOne('idle'); current.value = ''
+    return
+  }
+  formRunning.value = true
+  hero.value?.playSequence([...formList.value, 'salute'], (name, i) => { current.value = name; formStep.value = i }, () => {
+    formRunning.value = false; current.value = ''
+  })
+}
+
+// ---- drag to reorder (mouse, pen and touch via pointer events)
+const dragIdx = ref(-1)
+function startDrag (e, i) {
+  e.preventDefault()
+  dragIdx.value = i
+  const move = (ev) => {
+    const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-move-idx]')
+    if (!el) return
+    const to = Number(el.dataset.moveIdx)
+    if (to !== dragIdx.value) { settings.moveForm(dragIdx.value, to); dragIdx.value = to }
+  }
+  const up = () => {
+    dragIdx.value = -1
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    window.removeEventListener('pointercancel', up)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+  window.addEventListener('pointercancel', up)
+}
+
 const features = [
   { key: 'feat1', to: '/story', glyph: '书', color: '#f2a594' },
   { key: 'feat2', to: '/dojo', glyph: '拳', color: '#8fcdbd' },
@@ -128,14 +200,43 @@ function begin () {
 .stage-ring { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 20px; color: var(--seal); opacity: 0.55; letter-spacing: 0.2em; }
 .stage-caption { position: absolute; left: 16px; bottom: 14px; right: 16px; pointer-events: none; .head { font-size: 18px; } }
 
-.moves-row { overflow-x: auto; gap: 6px; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+.form-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.form-btn {
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 10px;
+  border: 0; border-radius: 18px; padding: 8px 18px 8px 8px; cursor: pointer; color: #fff8f0; text-align: left;
+  background: linear-gradient(135deg, #e2574c 0%, #f08a6e 55%, #f3b27a 100%);
+  box-shadow: 0 10px 22px -12px rgba(226, 87, 76, 0.9), inset 0 0 0 2px rgba(255, 248, 240, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+  &:hover { transform: translateY(-2px); }
+  &:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  &.running { background: linear-gradient(135deg, #3a3346 0%, #6b5a8e 100%); }
+}
+.form-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 248, 240, 0.22); flex: none; }
+.form-title { font: 700 15px var(--body-font); .brush { font-size: 18px; } }
+.form-sub { font-size: 12px; opacity: 0.9; }
+.form-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: #fff8f0; transition: width 0.4s ease; }
+.form-hint { font-size: 12px; margin-left: 6px; }
+
+.moves-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
 .moves-label { font-size: 18px; flex: none; }
 .move-chip {
   flex: none; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); background: var(--paper-2);
-  color: var(--ink); border-radius: 999px; padding: 6px 14px 6px 8px; font: 600 14px var(--body-font); cursor: pointer; transition: all 0.2s;
+  color: var(--ink); border-radius: 999px; padding: 6px 14px 6px 8px; font: 600 14px var(--body-font); cursor: pointer; transition: border-color 0.2s, background 0.2s, opacity 0.2s, box-shadow 0.2s;
   &:hover { border-color: var(--seal); }
   &.active { background: var(--seal); border-color: var(--seal); color: #fff8f0; .move-glyph { background: #fff8f0; color: var(--seal); } }
 }
+.move-chip.sortable { padding: 3px 4px 3px 2px; gap: 2px; cursor: default; user-select: none; }
+.move-chip.sortable.off { opacity: 0.5; }
+.move-chip.sortable.dragging { box-shadow: 0 12px 24px -10px rgba(60, 30, 50, 0.45); border-color: var(--seal); transform: scale(1.05); z-index: 2; }
+.drag-handle { display: grid; place-items: center; width: 22px; height: 30px; color: var(--ink-soft); cursor: grab; touch-action: none; border-radius: 8px; &:active { cursor: grabbing; } &:focus-visible { outline: 2px solid var(--seal); } }
+.chip-play { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 3px 6px 3px 2px; }
+.tick {
+  width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--ink-soft); background: transparent; color: #fff8f0;
+  display: grid; place-items: center; cursor: pointer; margin-right: 4px; padding: 0;
+  &.on { background: #5fae8e; border-color: #5fae8e; }
+}
+.move-chip.active .tick { border-color: #fff8f0; }
+.chip-move { transition: transform 0.25s ease; }
 .move-glyph { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--seal); color: #fff8f0; font-size: 16px; }
 
 .feature { text-decoration: none; color: var(--ink); display: block; transition: transform 0.2s; &:hover { transform: translateY(-4px); } h3 { font-size: 26px; } }

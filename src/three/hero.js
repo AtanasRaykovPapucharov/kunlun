@@ -8,8 +8,11 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { POSES, ANIMS, JOINTS, REST } from './poses'
 import { Hand, handsFor, buildBoot, SOLE_POINTS } from './limbs'
 import { SpringPose, FootIK, Effects, levelFeet } from './motion'
+import { clothMaterial, rubberMaterial } from './materials'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { HEAD_R, HEAD_C, EYE, SKIN, headGeometry, skinTexture, eyeTexture, hairTextures, hairGeometry, taperTube, LID_POSES, expressionFor } from './face'
 
+const SOLE = 0xf2e8da
 const COL = {
   skin: 0xf4d3b8,
   skinShade: 0xe6b89b,
@@ -39,6 +42,7 @@ export class HeroModel {
   constructor () {
     this.grad = gradientMap()
     this.mats = {}
+    this.realistic = true
     this.outlineMat = new THREE.MeshBasicMaterial({ color: COL.outline, side: THREE.BackSide })
     this.root = new THREE.Group()
     this.j = {}
@@ -47,16 +51,23 @@ export class HeroModel {
     this.applyPose(this.current)
   }
 
-  mat (color) {
-    if (!this.mats[color]) this.mats[color] = new THREE.MeshToonMaterial({ color, gradientMap: this.grad })
-    return this.mats[color]
+  // physically based materials: woven cotton for the clothes, real skin for the hands
+  mat (color, plain = false) {
+    if (color === COL.skin && this.skinMat) return this.skinMat
+    const key = color + (plain ? 'p' : '')
+    if (!this.mats[key]) {
+      if (color === SOLE) this.mats[key] = rubberMaterial(color)
+      else if (color === COL.hair && this.hairPlainMat) this.mats[key] = this.hairPlainMat
+      else this.mats[key] = clothMaterial(color, { normal: !plain, rough: color === COL.black ? 0.86 : 0.92 })
+    }
+    return this.mats[key]
   }
 
   mesh (geo, color, { outline = 0.012, shadow = true, material = null } = {}) {
-    const m = new THREE.Mesh(geo, material || this.mat(color))
+    const m = new THREE.Mesh(geo, material || this.mat(color, !geo.attributes.uv))
     m.castShadow = shadow
-    m.receiveShadow = false
-    if (outline > 0) {
+    m.receiveShadow = true
+    if (outline > 0 && !this.realistic) {
       const g = geo.clone()
       const pos = g.attributes.position
       const nor = g.attributes.normal
@@ -109,51 +120,17 @@ export class HeroModel {
     const hips = this.joint('hips', root, 0, 0.98, 0)
 
     // ---- pelvis / trousers top
-    this.sphere(hips, 0.165, COL.pants, 0, -0.04, 0, 1.05, 0.75, 0.8)
-    // sash
-    const sash = this.mesh(new THREE.CylinderGeometry(0.175, 0.17, 0.09, 20), COL.black)
-    sash.position.y = 0.04; sash.scale.z = 0.78
-    hips.add(sash)
-    // knot + tails
-    this.sphere(hips, 0.04, COL.black, 0.09, 0.03, 0.125, 1.3, 1, 0.8)
-    this.tails = []
-    for (const [x, len, rz] of [[0.1, 0.34, 0.15], [0.06, 0.27, -0.05]]) {
-      const t = new THREE.Group(); t.position.set(x, 0.02, 0.13); hips.add(t)
-      const g = new THREE.BoxGeometry(0.06, len, 0.012); g.translate(0, -len / 2, 0)
-      t.add(this.mesh(g, COL.black, { outline: 0.006 }))
-      t.rotation.z = rz
-      this.tails.push(t)
-    }
-    // tunic skirt: the front is split in two halves that ride on each thigh (no clipping),
-    // a back panel that lifts with the rear leg, and side linings outside the thighs
-    const panel = (w, len, front) => {
-      const f = new THREE.Group(); f.rotation.order = 'YXZ'
-      const trimG = new RoundedBoxGeometry(w, len, 0.012, 2, 0.005); trimG.translate(0, -len / 2, 0)
-      f.add(this.mesh(trimG, COL.trim, { outline: 0.005 }))
-      const panG = new RoundedBoxGeometry(w - 0.03, len - 0.04, 0.012, 2, 0.004); panG.translate(0, -len / 2 + 0.005, front ? 0.004 : -0.004)
-      f.add(this.mesh(panG, COL.tunic, { outline: 0 }))
-      hips.add(f)
-      return f
-    }
-    this.panels = {
-      frontL: panel(0.165, 0.44, true), frontR: panel(0.165, 0.44, true),
-      back: panel(0.32, 0.44, false),
-      sideL: null, sideR: null
-    }
-    this.panels.frontL.position.set(0.083, 0.005, 0.135)
-    this.panels.frontR.position.set(-0.083, 0.005, 0.138)
-    this.panels.back.position.set(0, 0.005, -0.13)
-    for (const s of [-1, 1]) {
-      const f = new THREE.Group(); f.rotation.order = 'YXZ'; f.position.set(0.19 * s, 0, 0.0)
-      const g = new RoundedBoxGeometry(0.01, 0.3, 0.12, 2, 0.004); g.translate(0, -0.15, 0)
-      f.add(this.mesh(g, COL.trim2, { outline: 0.004 }))
-      hips.add(f)
-      this.panels[s > 0 ? 'sideL' : 'sideR'] = f
-    }
+    // pelvis kept a little smaller than the belt so it never pushes through when the spine bends
+    this.sphere(hips, 0.165, COL.pants, 0, -0.055, -0.005, 1.02, 0.68, 0.74)
 
     // ---- torso
     const spine = this.joint('spine', hips, 0, 0.07, 0)
     const chest = this.joint('chest', spine, 0, 0.2, 0)
+    // narrow cloth belt: rides on the spine so the tunic hem can never poke through it,
+    // and is wider than the pelvis and thigh tops so they stay inside it in every pose
+    const sash = this.mesh(new THREE.CylinderGeometry(0.186, 0.194, 0.085, 32), COL.black)
+    sash.position.y = -0.045; sash.scale.z = 0.78
+    spine.add(sash)
     const torsoG = new THREE.CylinderGeometry(0.2, 0.165, 0.42, 18)
     const torso = this.mesh(torsoG, COL.tunic)
     torso.position.y = -0.06; torso.scale.z = 0.72
@@ -176,7 +153,7 @@ export class HeroModel {
 
     // ---- neck & head
     const neck = this.joint('neck', chest, 0, 0.21, 0)
-    this.skinMat = new THREE.MeshPhysicalMaterial({ color: SKIN, emissive: SKIN, emissiveIntensity: 0.22, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xff9a86) })
+    this.skinMat = new THREE.MeshPhysicalMaterial({ color: SKIN, emissive: SKIN, emissiveIntensity: 0.07, roughness: 0.62, sheen: 0.35, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xff9a86) })
     this.limb(neck, 0.12, 0.056, 0.062, COL.skin, { outline: 0, material: this.skinMat }).position.y = 0.1
     const head = this.joint('head', neck, 0, 0.065, 0)
     head.scale.setScalar(1.08)
@@ -234,7 +211,7 @@ export class HeroModel {
     const skinMap = skinTexture()
     // a little self-illumination keeps the realistic skin as bright as the cel-shaded body
     this.faceMat = new THREE.MeshPhysicalMaterial({
-      map: skinMap, emissive: 0xffffff, emissiveMap: skinMap, emissiveIntensity: 0.22,
+      map: skinMap, emissive: 0xffffff, emissiveMap: skinMap, emissiveIntensity: 0.07,
       roughness: 0.58, sheen: 0.35, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xff9a86)
     })
     const skull = new THREE.Mesh(headGeo, this.faceMat)
@@ -326,7 +303,8 @@ export class HeroModel {
       head.add(m)
     }
     // bun with red ribbon
-    const bunMat = new THREE.MeshStandardMaterial({ map, roughness: 0.66 })
+    const bunMat = new THREE.MeshStandardMaterial({ map, roughness: 0.62 })
+    this.hairPlainMat = bunMat
     const bun = new THREE.Mesh(new THREE.SphereGeometry(0.05, 28, 20), bunMat)
     bun.position.set(0, 0.228, -0.07); bun.scale.set(1, 0.85, 1)
     bun.castShadow = true
@@ -405,7 +383,7 @@ function clonePose (p) {
 class Braid {
   constructor (model, scene) {
     this.model = model
-    this.n = 14
+    this.n = 11
     this.seg = 0.052
     this.pts = []
     this.prev = []
@@ -511,25 +489,36 @@ export class HeroScene {
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.0
 
     this.scene = new THREE.Scene()
+    // soft studio environment for realistic ambient light and fabric sheen
+    const pmrem = new THREE.PMREMGenerator(this.renderer)
+    this.envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+    pmrem.dispose()
+    this.scene.environment = this.envTex
+    this.scene.environmentIntensity = 0.38
     this.camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50)
     this.camera.position.set(0.9, 1.5, 5.3)
 
-    this.hemi = new THREE.HemisphereLight(0xfff4ec, 0xb9c8e8, 1.6)
+    this.hemi = new THREE.HemisphereLight(0xfff4ec, 0xb9c8e8, 0.35)
     this.scene.add(this.hemi)
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2)
+    const sun = new THREE.DirectionalLight(0xfff3e6, 3.1)
     sun.position.set(2.5, 5, 3.5)
     sun.castShadow = true
-    sun.shadow.mapSize.set(1024, 1024)
+    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.radius = 4
+    sun.shadow.normalBias = 0.02
     sun.shadow.camera.left = -2; sun.shadow.camera.right = 2
     sun.shadow.camera.top = 3; sun.shadow.camera.bottom = -1
     sun.shadow.bias = -0.0008
     this.scene.add(sun)
     this.sun = sun
-    const rim = new THREE.DirectionalLight(0xffc6d9, 1.1)
+    const rim = new THREE.DirectionalLight(0xffc6d9, 1.5)
     rim.position.set(-3, 2.5, -3)
     this.scene.add(rim)
+    this.rim = rim
 
     this.model = new HeroModel()
     this.scene.add(this.model.root)
@@ -571,7 +560,7 @@ export class HeroScene {
 
   buildPlatform () {
     const g = new THREE.Group()
-    const toon = (c) => new THREE.MeshToonMaterial({ color: c, gradientMap: this.model.grad })
+    const toon = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 })
     const base = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.35, 0.14, 48), toon(0xcfe7de))
     base.position.y = -0.07; base.receiveShadow = true
     const top = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.02, 48), toon(0xf6efe3))
@@ -579,7 +568,7 @@ export class HeroScene {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.018, 8, 64), toon(0xe8786c))
     ring.rotation.x = Math.PI / 2; ring.position.y = 0.012
     // yin-yang inlay
-    const yy = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), new THREE.MeshToonMaterial({ map: yinYangTexture(), gradientMap: this.model.grad, transparent: true }))
+    const yy = new THREE.Mesh(new THREE.CircleGeometry(0.42, 48), new THREE.MeshStandardMaterial({ map: yinYangTexture(), roughness: 0.6, transparent: true }))
     yy.rotation.x = -Math.PI / 2; yy.position.y = 0.013; yy.receiveShadow = true
     g.add(base, top, ring, yy)
     this.platformMats = { base: base.material, top: top.material }
@@ -611,12 +600,38 @@ export class HeroScene {
     this.dark = dark
     this.hemi.color.set(dark ? 0xd9d6ff : 0xfff4ec)
     this.hemi.groundColor.set(dark ? 0x3a3560 : 0xb9c8e8)
-    this.hemi.intensity = dark ? 1.25 : 1.6
-    this.sun.color.set(dark ? 0xe8e4ff : 0xffffff)
+    this.hemi.intensity = dark ? 0.3 : 0.35
+    this.sun.color.set(dark ? 0xe8e4ff : 0xfff3e6)
+    this.sun.intensity = dark ? 2.6 : 3.1
+    this.scene.environmentIntensity = dark ? 0.26 : 0.38
+    if (this.rim) this.rim.color.set(dark ? 0xb9a8ff : 0xffc6d9)
     if (this.platformMats) {
       this.platformMats.base.color.set(dark ? 0x4a4f7a : 0xcfe7de)
       this.platformMats.top.color.set(dark ? 0x2f3253 : 0xf6efe3)
     }
+  }
+
+  // play several moves one after another (each for about one full cycle)
+  playSequence (names, onStep, onDone) {
+    const list = names.filter(n => ANIMS[n])
+    if (!list.length) return
+    this.seq = { list, i: -1, t: 0, dur: 0, onStep, onDone }
+    this.nextInSequence()
+  }
+
+  stopSequence () { this.seq = null }
+
+  nextInSequence () {
+    const q = this.seq
+    q.i++
+    if (q.i >= q.list.length) { this.seq = null; this.play('idle'); q.onDone?.(); return }
+    const name = q.list[q.i]
+    const a = ANIMS[name]
+    const cycle = a.frames.reduce((acc, f) => acc + f[1], 0)
+    q.dur = a.loop ? (cycle < 1.6 ? cycle * 2 : cycle) + 0.2 : cycle + 0.35
+    q.t = 0
+    this.play(name)
+    q.onStep?.(name, q.i)
   }
 
   play (name) {
@@ -650,6 +665,15 @@ export class HeroScene {
     // breathing on top of any pose
     const br = Math.sin(this.time * 2.1) * 0.025
     const p = { ...cur, chest: [cur.chest[0] - br, cur.chest[1], cur.chest[2]], head: [cur.head[0] + br * 0.6, cur.head[1], cur.head[2]] }
+    // a living body is never perfectly still: slow, tiny, uncorrelated drifts + shoulders rising with the breath
+    const t = this.time
+    const n = (f, ph) => Math.sin(t * f + ph) * 0.6 + Math.sin(t * f * 1.73 + ph * 2.3) * 0.4
+    const calm = ['idle', 'stance', 'salute', 'wuji', 'breath', 'liftSky', 'taiji', 'pushHands', 'crane'].includes(this.animName)
+    const A = calm ? 0.018 : 0.008
+    p.spine = [p.spine[0] + A * 0.6 * n(0.9, 1), p.spine[1] + A * n(0.7, 2), p.spine[2] + A * 0.7 * n(0.8, 3)]
+    p.neck = [p.neck[0] + A * 0.6 * n(1.1, 4), p.neck[1] + A * n(0.6, 5), p.neck[2]]
+    p.shL = [p.shL[0], p.shL[1], p.shL[2] + br * 0.35 + A * 0.5 * n(1.3, 6)]
+    p.shR = [p.shR[0], p.shR[1], p.shR[2] - br * 0.35 - A * 0.5 * n(1.2, 7)]
     if (a.walkCircle) {
       this.circleAngle += dt * 0.7
       const R = 0.55
@@ -666,14 +690,47 @@ export class HeroScene {
       this.model.root.position.set(0, 0, 0)
     }
     this.lookAtViewer(dt)
-    this.stepCloth(p, dt)
     this.groundFeet()
     // fighter's bounce in the guard stance (feet stay planted, knees absorb it)
     const bounceOn = this.animName === 'idle' || this.animName === 'stance'
     this.bounceW = (this.bounceW || 0) + ((bounceOn ? 1 : 0) - (this.bounceW || 0)) * Math.min(1, dt * 3)
     const bounce = -Math.abs(Math.sin(this.time * 3.1)) * 0.022 * this.bounceW
+    this.balance(dt)
     const grounded = this.ik.update(Math.min(dt, 1 / 20), this.groundY, (pos, k = 1) => this.fx.dust(pos, k), bounce)
     levelFeet([this.model.j.anL, this.model.j.anR], grounded.map(g => (g ? 1 : 0)))
+  }
+
+  // keep the centre of mass over the supporting foot (or between both feet)
+  balance (dt) {
+    const m = this.model
+    const feet = this.ik.feet.filter(f => f.mode === 'locked')
+    const target = this._balT || (this._balT = new THREE.Vector2())
+    if (feet.length) {
+      m.root.updateMatrixWorld(true)
+      const hp = m.j.hips.getWorldPosition(new THREE.Vector3())
+      const cp = m.j.chest.getWorldPosition(new THREE.Vector3())
+      const hd = m.j.head.getWorldPosition(new THREE.Vector3())
+      const comX = hp.x * 0.5 + cp.x * 0.35 + hd.x * 0.15
+      const comZ = hp.z * 0.5 + cp.z * 0.35 + hd.z * 0.15
+      let sx = 0; let sz = 0
+      feet.forEach(f => { sx += f.lock.x; sz += f.lock.z })
+      sx /= feet.length; sz /= feet.length
+      const w = feet.length === 1 ? 0.9 : 0.25
+      target.set((sx - comX) * w, (sz - comZ) * w)
+      if (target.length() > 0.09) target.setLength(0.09)
+    } else target.set(0, 0)
+    // critically damped follow so weight shifts look deliberate, not snappy
+    const b = this._bal || (this._bal = { x: 0, z: 0, vx: 0, vz: 0 })
+    const om = 9; const h = Math.min(dt, 1 / 20)
+    b.vx += (om * om * (target.x - b.x) - 2 * om * b.vx) * h; b.x += b.vx * h
+    b.vz += (om * om * (target.y - b.z) - 2 * om * b.vz) * h; b.z += b.vz * h
+    // world offset → root-local (the root may be turned)
+    const ry = m.root.rotation.y
+    const lx = b.x * Math.cos(ry) - b.z * Math.sin(ry)
+    const lz = b.x * Math.sin(ry) + b.z * Math.cos(ry)
+    m.j.hips.position.x += lx
+    m.j.hips.position.z += lz
+    m.root.updateMatrixWorld(true)
   }
 
   // the head turns a little toward the viewer, more in calm poses than in strikes
@@ -691,32 +748,6 @@ export class HeroScene {
     this.look.y += (pitch - this.look.y) * k
     m.j.head.rotation.y += this.look.x
     m.j.head.rotation.x += this.look.y
-  }
-
-  // skirt panels ride on the thighs, sash tails sway
-  stepCloth (p, dt) {
-    const sway = Math.sin(this.time * 2.4)
-    this.model.tails.forEach((t, i) => { t.rotation.x = 0.1 + sway * 0.12 * (i ? 1 : -1) })
-    const P = this.model.panels
-    const k = 1 - Math.exp(-16 * dt)
-    const follow = (panel, hip, extra) => {
-      // forward only: the half lies on top of its thigh, plus a little clearance
-      const rx = Math.max(-2.05, Math.min(-0.07, hip[0] - extra)) + sway * 0.02
-      panel.rotation.x += (rx - panel.rotation.x) * k
-      panel.rotation.y += (hip[1] * 0.7 - panel.rotation.y) * k
-      panel.rotation.z += (hip[2] * 0.8 - panel.rotation.z) * k
-    }
-    follow(P.frontL, p.hipL, 0.12)
-    follow(P.frontR, p.hipR, 0.12)
-    const back = Math.min(1.3, Math.max(0.07, Math.max(p.hipL[0], p.hipR[0]) + 0.12)) - sway * 0.02
-    P.back.rotation.x += (back - P.back.rotation.x) * k
-    // side linings hang outside the thighs and only flare a little
-    for (const [panel, hip, s] of [[P.sideL, p.hipL, 1], [P.sideR, p.hipR, -1]]) {
-      const rx = Math.max(-0.45, Math.min(0.35, hip[0] * 0.3))
-      const rz = (0.08 + Math.max(0, Math.min(0.5, hip[2] * s + Math.abs(hip[1]) * 0.4 * Math.max(0, -hip[0])))) * s
-      panel.rotation.x += (rx - panel.rotation.x) * k
-      panel.rotation.z += (rz - panel.rotation.z) * k
-    }
   }
 
   // keep the soles on the floor: level grounded feet, then lift/lower the whole body
@@ -782,11 +813,12 @@ export class HeroScene {
 
   update (dt) {
     this.time += dt
+    if (this.seq) { this.seq.t += dt; if (this.seq.t >= this.seq.dur) this.nextInSequence() }
     this.stepAnim(dt)
     this.model.root.updateMatrixWorld(true)
     this.model.updateFace(dt, this.camera)
     this.model.hands.L.update(dt); this.model.hands.R.update(dt)
-    const fastAnims = ['punch', 'kick', 'tiger', 'tigerRoar', 'beak', 'kata', 'bowPunch', 'horse', 'palmChange', 'drunkFall']
+    const fastAnims = ['punch', 'kick', 'tiger', 'tigerRoar', 'beak', 'kata', 'bowPunch', 'horse', 'palmChange', 'drunkFall', 'sideKick', 'elbow', 'doublePalm', 'mantis', 'snake']
     this.fx.update(dt, this.camera.position, fastAnims.includes(this.animName))
     this.braid.update(Math.min(dt, 1 / 30))
     this.stepPetals(dt)
@@ -807,6 +839,7 @@ export class HeroScene {
   dispose () {
     this.stop()
     this.fx?.dispose()
+    this.envTex?.dispose()
     this.controls?.dispose()
     this.scene.traverse(o => {
       if (o.geometry) o.geometry.dispose()

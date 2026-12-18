@@ -11,6 +11,7 @@ export const HAND_SHAPES = {
   relaxed: { f: [[0.3, 0.45, 0.3], [0.35, 0.5, 0.32], [0.4, 0.55, 0.35], [0.45, 0.6, 0.38]], spread: 0.05, thumb: [-0.55, 0.35, 0.2, 0.15] },
   claw: { f: [[0.45, 1.15, 0.95], [0.45, 1.2, 0.95], [0.45, 1.2, 0.95], [0.45, 1.15, 0.9]], spread: 0.16, thumb: [-0.95, 0.45, 0.6, 0.55] },
   beak: { f: [[0.95, 0.3, 0.15], [1.0, 0.3, 0.15], [1.0, 0.3, 0.15], [0.95, 0.3, 0.15]], spread: -0.1, thumb: [-0.35, 1.0, 0.35, 0.15] },
+  hook: { f: [[0.55, 1.35, 1.0], [0.6, 1.4, 1.0], [1.4, 1.65, 1.0], [1.4, 1.6, 1.0]], spread: -0.04, thumb: [-0.4, 0.95, 0.6, 0.5] },
   cup: { f: [[0.75, 1.05, 0.75], [1.5, 1.7, 1.0], [1.5, 1.7, 1.0], [1.45, 1.65, 1.0]], spread: 0.02, thumb: [-0.45, 0.8, 0.5, 0.45] }
 }
 
@@ -32,7 +33,11 @@ export function handsFor (anim) {
     cup: ['relaxed', 'cup'],
     drunkFall: ['relaxed', 'cup'],
     bagua: ['palm', 'palm'],
-    palmChange: ['palm', 'palm']
+    palmChange: ['palm', 'palm'],
+    dropStance: ['beak', 'palm'],
+    doublePalm: ['palm', 'palm'],
+    mantis: ['hook', 'hook'],
+    snake: ['palm', 'palm']
   }
   return m[anim] || ['fist', 'fist']
 }

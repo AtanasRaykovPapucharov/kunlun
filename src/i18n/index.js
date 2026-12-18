@@ -10,12 +10,13 @@ const bg = {
     begin: 'Започни историята',
     drag: 'Завърти героя с пръст или мишка',
     moves: 'Движения',
+    formRun: 'Изпълни катата', formStop: 'Спри', formInfo: '{n} движения → поздрав', formHint: 'Влачи ⠿ за подредба · отметката включва движението в катата', formEmpty: 'Избери поне едно движение за катата', include: 'Включи в катата',
     feat1: 'Книга-игра', feat1d: '40+ сцени, 5 финала, избори с последици',
     feat2: 'Осем стила', feat2d: 'Истински уроци по кунг-фу с таймер и дневник',
     feat3: 'Жива карта', feat3d: 'Топографска карта и 3D планина с храмовете',
     hero: 'Ли Юн, 19 г., чирак-калиграф от град Байшуей'
   },
-  moves: { salute: 'Поздрав', punch: 'Юмрук', kick: 'Ритник', horse: 'Кон', crane: 'Жерав', taiji: 'Тайдзи', tiger: 'Тигър', drunken: 'Пиян', bagua: 'Багуа', kata: 'Ката' },
+  moves: { sideKick: 'Страничен ритник', elbow: 'Лакът', doublePalm: 'Двойна длан', dropStance: 'Пу бу', mantis: 'Богомолка', snake: 'Змия', salute: 'Поздрав', punch: 'Юмрук', kick: 'Ритник', horse: 'Кон', crane: 'Жерав', taiji: 'Тайдзи', tiger: 'Тигър', drunken: 'Пиян', bagua: 'Багуа', kata: 'Ката' },
   story: {
     chapter: 'Глава',
     prologue: 'Пролог',
@@ -144,12 +145,13 @@ const en = {
     begin: 'Begin the story',
     drag: 'Drag to turn the hero',
     moves: 'Moves',
+    formRun: 'Perform the form', formStop: 'Stop', formInfo: '{n} moves → salute', formHint: 'Drag ⠿ to reorder · the tick puts a move into the form', formEmpty: 'Pick at least one move for the form', include: 'Include in the form',
     feat1: 'Gamebook', feat1d: '40+ scenes, 5 endings, choices that matter',
     feat2: 'Eight styles', feat2d: 'Real kung fu lessons with timer and log',
     feat3: 'Living map', feat3d: 'Topographic map and a 3D mountain with its temples',
     hero: 'Li Yun, 19, a calligrapher’s apprentice from Baishui'
   },
-  moves: { salute: 'Salute', punch: 'Punch', kick: 'Kick', horse: 'Horse', crane: 'Crane', taiji: 'Tai chi', tiger: 'Tiger', drunken: 'Drunken', bagua: 'Bagua', kata: 'Form' },
+  moves: { sideKick: 'Side kick', elbow: 'Elbow', doublePalm: 'Double palm', dropStance: 'Drop stance', mantis: 'Mantis', snake: 'Snake', salute: 'Salute', punch: 'Punch', kick: 'Kick', horse: 'Horse', crane: 'Crane', taiji: 'Tai chi', tiger: 'Tiger', drunken: 'Drunken', bagua: 'Bagua', kata: 'Form' },
   story: {
     chapter: 'Chapter',
     prologue: 'Prologue',
@@ -278,12 +280,13 @@ const es = {
     begin: 'Comenzar la historia',
     drag: 'Arrastra para girar al héroe',
     moves: 'Movimientos',
+    formRun: 'Ejecutar la forma', formStop: 'Parar', formInfo: '{n} movimientos → saludo', formHint: 'Arrastra ⠿ para reordenar · la marca incluye el movimiento en la forma', formEmpty: 'Elige al menos un movimiento para la forma', include: 'Incluir en la forma',
     feat1: 'Librojuego', feat1d: 'Más de 40 escenas, 5 finales, decisiones con consecuencias',
     feat2: 'Ocho estilos', feat2d: 'Lecciones reales de kung fu con temporizador y diario',
     feat3: 'Mapa vivo', feat3d: 'Mapa topográfico y montaña 3D con sus templos',
     hero: 'Li Yun, 19 años, aprendiz de calígrafo de Baishui'
   },
-  moves: { salute: 'Saludo', punch: 'Puño', kick: 'Patada', horse: 'Caballo', crane: 'Grulla', taiji: 'Taichí', tiger: 'Tigre', drunken: 'Borracho', bagua: 'Bagua', kata: 'Forma' },
+  moves: { sideKick: 'Patada lateral', elbow: 'Codo', doublePalm: 'Doble palma', dropStance: 'Postura baja', mantis: 'Mantis', snake: 'Serpiente', salute: 'Saludo', punch: 'Puño', kick: 'Patada', horse: 'Caballo', crane: 'Grulla', taiji: 'Taichí', tiger: 'Tigre', drunken: 'Borracho', bagua: 'Bagua', kata: 'Forma' },
   story: {
     chapter: 'Capítulo',
     prologue: 'Prólogo',
@@ -412,12 +415,13 @@ const zh = {
     begin: '开始故事',
     drag: '拖动以旋转主角',
     moves: '招式',
+    formRun: '演练套路', formStop: '停止', formInfo: '{n} 个招式 → 抱拳礼', formHint: '拖动 ⠿ 调整顺序 · 勾选即加入套路', formEmpty: '请至少选择一个招式', include: '加入套路',
     feat1: '互动小说', feat1d: '四十余个场景，五种结局，抉择决定命运',
     feat2: '八种拳法', feat2d: '真实的功夫课程，附计时器与训练日志',
     feat3: '活地图', feat3d: '等高线地图与三维昆仑山及其寺庙',
     hero: '李云，十九岁，白水镇的书法学徒'
   },
-  moves: { salute: '抱拳', punch: '冲拳', kick: '踢腿', horse: '马步', crane: '鹤立', taiji: '太极', tiger: '虎爪', drunken: '醉拳', bagua: '八卦', kata: '套路' },
+  moves: { sideKick: '侧踹', elbow: '顶肘', doublePalm: '双推掌', dropStance: '仆步', mantis: '螳螂', snake: '蛇形', salute: '抱拳', punch: '冲拳', kick: '踢腿', horse: '马步', crane: '鹤立', taiji: '太极', tiger: '虎爪', drunken: '醉拳', bagua: '八卦', kata: '套路' },
   story: {
     chapter: '第',
     prologue: '序章',

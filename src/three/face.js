@@ -353,8 +353,8 @@ export const LID_POSES = {
   closed: [0.62, 0.55]
 }
 export function expressionFor (anim) {
-  if (['breath', 'wuji', 'liftSky', 'taiji', 'pushHands', 'crane', 'wings'].includes(anim)) return 'calm'
-  if (['punch', 'kick', 'tiger', 'tigerRoar', 'horse', 'bowPunch', 'beak', 'kata', 'cat', 'palmChange'].includes(anim)) return 'fierce'
+  if (['breath', 'wuji', 'liftSky', 'taiji', 'pushHands', 'crane', 'wings', 'dropStance'].includes(anim)) return 'calm'
+  if (['punch', 'kick', 'tiger', 'tigerRoar', 'horse', 'bowPunch', 'beak', 'kata', 'cat', 'palmChange', 'sideKick', 'elbow', 'doublePalm', 'mantis', 'snake'].includes(anim)) return 'fierce'
   if (['drunken', 'cup', 'drunkFall'].includes(anim)) return 'happy'
   return 'determined'
 }

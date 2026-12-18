@@ -257,6 +257,100 @@ export const POSES = {
     spine: [0.1, 0.6, 0],
     shR: [-2.4, 0.3, -0.1], elR: [-0.4, 0, 0], wrR: [-0.6, 0, 0],
     shL: [-0.5, -0.7, 0.1], elL: [-1.6, 0, 0]
+  }),
+  // ---- side kick (ce chuai): chamber, then the heel drives out sideways
+  sideChamber: P({
+    hipsY: -0.04, rootRy: 0.9,
+    hipL: [-0.1, 0.1, 0.12], knL: [0.35, 0, 0], anL: [-0.1, 0, 0],
+    hipR: [-1.1, 0.2, -0.85], knR: [2.2, 0, 0], anR: [0.3, 0, 0],
+    spine: [0.05, 0, 0.18], head: [0, -0.35, 0],
+    shL: [-1.25, -0.3, 0.3], elL: [-1.6, 0, 0],
+    shR: [-0.7, 0.4, -0.5], elR: [-2.0, 0, 0]
+  }),
+  sideKick: P({
+    hipsY: -0.02, rootRy: 0.9,
+    hipL: [0.05, 0.1, 0.16], knL: [0.12, 0, 0], anL: [-0.05, 0, 0],
+    hipR: [-0.12, 0, -1.42], knR: [0.04, 0, 0], anR: [0, 0, 0.25],
+    spine: [0, 0, 0.42], head: [0, -0.45, -0.2],
+    shL: [-1.2, -0.3, 0.35], elL: [-1.7, 0, 0],
+    shR: [0.15, 0, -0.75], elR: [-0.3, 0, 0]
+  }),
+  // ---- drop stance (pu bu): deep squat on one leg, the other straight along the floor
+  dropL: P({
+    hipsY: -0.52, rootRy: 0.35,
+    hipL: [-1.7, 0.55, 0.12], knL: [2.45, 0, 0], anL: [-0.6, 0, 0],
+    hipR: [-0.2, -0.1, -1.3], knR: [0.02, 0, 0], anR: [0, 0, 0.3],
+    spine: [0.32, -0.35, -0.12], head: [-0.15, -0.4, 0],
+    shR: [-0.15, 0, -1.25], elR: [-0.1, 0, 0], wrR: [0, -1.5, 0],
+    shL: [-2.7, 0.2, 0.45], elL: [-0.35, 0, 0], wrL: [1.1, 0, 0]
+  }),
+  // ---- elbow strike (ding zhou)
+  elbowChamber: P({
+    hipsY: -0.2, rootRy: 0.35,
+    hipL: [-0.85, 0.2, 0.12], knL: [1.0, 0, 0], anL: [-0.15, 0, 0],
+    hipR: [0.5, -0.25, -0.2], knR: [0.35, 0, 0], anR: [-0.15, 0, 0],
+    spine: [0.05, 0.3, 0], head: [0, -0.4, 0],
+    shL: [-1.3, -0.4, 0.3], elL: [-1.6, 0, 0],
+    shR: [0.35, 0.2, -0.45], elR: [-2.3, 0, 0]
+  }),
+  elbow: P({
+    hipsY: -0.24, rootRy: 0.35,
+    hipL: [-0.95, 0.2, 0.12], knL: [1.1, 0, 0], anL: [-0.15, 0, 0],
+    hipR: [0.6, -0.25, -0.2], knR: [0.2, 0, 0], anR: [-0.3, 0, 0],
+    spine: [0.1, -0.65, 0], head: [0, 0.35, 0],
+    shL: [-0.4, -0.2, 0.25], elL: [-2.1, 0, 0],
+    shR: [-1.5, 1.05, -0.25], elR: [-2.45, 0, 0]
+  }),
+  // ---- double palm push (shuang tui zhang), standing palms facing forward
+  palmsIn: P({
+    hipsY: -0.16,
+    hipL: [-0.6, 0.2, 0.1], knL: [0.75, 0, 0], anL: [-0.15, 0, 0],
+    hipR: [0.4, -0.2, -0.15], knR: [0.4, 0, 0], anR: [-0.1, 0, 0],
+    spine: [-0.05, 0, 0],
+    shL: [-0.5, -0.25, 0.25], elL: [-2.0, 0, 0], wrL: [0, -1.4, 1.4],
+    shR: [-0.5, 0.25, -0.25], elR: [-2.0, 0, 0], wrR: [0, 1.4, -1.4]
+  }),
+  palmsOut: P({
+    hipsY: -0.2,
+    hipL: [-0.85, 0.2, 0.1], knL: [1.0, 0, 0], anL: [-0.15, 0, 0],
+    hipR: [0.55, -0.2, -0.15], knR: [0.1, 0, 0], anR: [-0.3, 0, 0],
+    spine: [0.12, 0, 0],
+    shL: [-1.45, -0.18, 0.05], elL: [-0.12, 0, 0], wrL: [0, -1.57, 1.57],
+    shR: [-1.45, 0.18, -0.05], elR: [-0.12, 0, 0], wrR: [0, 1.57, -1.57]
+  }),
+  // ---- praying mantis: hooked hands, cat stance, snapping strikes
+  mantis: P({
+    hipsY: -0.2, rootRy: 0.3,
+    hipL: [-0.4, 0.2, 0.05], knL: [0.4, 0, 0], anL: [0.5, 0, 0],
+    hipR: [-0.85, -0.35, -0.05], knR: [1.3, 0, 0], anR: [-0.35, 0, 0],
+    spine: [0.15, -0.15, 0], head: [-0.1, 0.15, 0],
+    shL: [-1.35, -0.25, 0.2], elL: [-1.0, 0, 0], wrL: [1.15, 0, 0],
+    shR: [-0.95, 0.35, -0.2], elR: [-1.55, 0, 0], wrR: [1.15, 0, 0]
+  }),
+  mantisStrike: P({
+    hipsY: -0.22, rootRy: 0.3,
+    hipL: [-0.7, 0.2, 0.05], knL: [0.8, 0, 0], anL: [-0.1, 0, 0],
+    hipR: [0.3, -0.3, -0.05], knR: [0.5, 0, 0], anR: [-0.2, 0, 0],
+    spine: [0.2, -0.4, 0], head: [-0.1, 0.35, 0],
+    shL: [-1.6, -0.2, 0.15], elL: [-0.15, 0, 0], wrL: [1.25, 0, 0],
+    shR: [-0.7, 0.4, -0.2], elR: [-1.8, 0, 0], wrR: [1.15, 0, 0]
+  }),
+  // ---- snake: low coiling stance, spear hands darting at throat height
+  snakeA: P({
+    hipsY: -0.3, rootRy: 0.4,
+    hipL: [-1.0, 0.3, 0.1], knL: [1.25, 0, 0], anL: [-0.2, 0, 0],
+    hipR: [0.35, -0.3, -0.25], knR: [0.7, 0, 0], anR: [-0.1, 0, 0],
+    spine: [0.28, -0.45, 0.1], head: [-0.3, 0.4, 0],
+    shL: [-1.55, -0.15, 0.1], elL: [-0.1, 0, 0], wrL: [0, -1.5, 0],
+    shR: [-0.7, 0.75, -0.1], elR: [-1.7, 0, 0], wrR: [0, 1.5, 0]
+  }),
+  snakeB: P({
+    hipsY: -0.3, rootRy: 0.4,
+    hipL: [-1.0, 0.3, 0.1], knL: [1.25, 0, 0], anL: [-0.2, 0, 0],
+    hipR: [0.35, -0.3, -0.25], knR: [0.7, 0, 0], anR: [-0.1, 0, 0],
+    spine: [0.28, -0.05, -0.1], head: [-0.3, 0.05, 0],
+    shR: [-1.6, 0.35, -0.05], elR: [-0.1, 0, 0], wrR: [0, 1.5, 0],
+    shL: [-0.75, -0.6, 0.1], elL: [-1.7, 0, 0], wrL: [0, -1.5, 0]
   })
 }
 
@@ -286,6 +380,12 @@ export const ANIMS = {
   drunkFall: { loop: true, frames: [['drunkA', 0.9, 4], ['drunkLow', 1.2, 4], ['drunkB', 0.9, 4]] },
   bagua: { loop: true, walkCircle: true, frames: [['baguaA', 0.55, 5], ['baguaB', 0.55, 5]] },
   palmChange: { loop: true, frames: [['baguaA', 1.0, 4], ['palmChange', 1.0, 4]] },
+  sideKick: { frames: [['stance', 0.4, 6], ['sideChamber', 0.35, 10], ['sideKick', 0.55, 17], ['sideChamber', 0.3, 10], ['stance', 0.6, 6]], next: 'idle' },
+  dropStance: { loop: true, frames: [['stance', 0.7, 5], ['dropL', 1.8, 3.2], ['stance', 0.6, 4]] },
+  elbow: { loop: true, frames: [['elbowChamber', 0.6, 8], ['elbow', 0.5, 18], ['stance', 0.6, 7]] },
+  doublePalm: { loop: true, frames: [['palmsIn', 0.9, 4], ['palmsOut', 0.8, 9]] },
+  mantis: { loop: true, frames: [['mantis', 0.9, 6], ['mantisStrike', 0.35, 20], ['mantis', 0.7, 9]] },
+  snake: { loop: true, frames: [['snakeA', 0.5, 11], ['snakeB', 0.5, 11]] },
   kata: {
     loop: true,
     frames: [['salute', 1.0, 4], ['stance', 0.8, 5], ['punch', 0.4, 18], ['kickChamber', 0.3, 9], ['kick', 0.5, 14], ['crane', 1.4, 6], ['taijiA', 1.2, 2.5], ['tigerStrike', 0.5, 14], ['horse', 0.8, 6], ['horsePunchR', 0.4, 18], ['wuji', 1.2, 3]]
