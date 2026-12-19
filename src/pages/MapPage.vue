@@ -63,10 +63,12 @@
         </div>
       </div>
     </div>
+    <ScrollPad v-if="view === '3d'" />
   </q-page>
 </template>
 
 <script setup>
+import ScrollPad from 'components/ScrollPad.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TopoMap from 'components/TopoMap.vue'

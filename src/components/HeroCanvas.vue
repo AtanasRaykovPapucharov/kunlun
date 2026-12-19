@@ -5,6 +5,11 @@
       <span class="seal" style="width:72px;height:72px;font-size:44px">云</span>
       <div class="q-mt-md ink-soft">WebGL</div>
     </div>
+    <transition name="fade-load">
+      <div v-if="!ready && !failed" class="hero-loading absolute-full flex flex-center">
+        <InkLoader />
+      </div>
+    </transition>
     <slot />
   </div>
 </template>
@@ -14,6 +19,7 @@ import { ref, watch } from 'vue'
 import { HeroScene } from 'src/three/hero'
 import { useThreeCanvas } from 'src/composables/useThreeCanvas'
 import { useSettingsStore } from 'stores/settings'
+import InkLoader from 'components/InkLoader.vue'
 
 const props = defineProps({
   anim: { type: String, default: 'idle' },
@@ -26,7 +32,7 @@ const canvas = ref(null)
 const wrap = ref(null)
 const settings = useSettingsStore()
 
-const { scene, failed } = useThreeCanvas(canvas, wrap, (el) => new HeroScene(el, {
+const { scene, failed, ready } = useThreeCanvas(canvas, wrap, (el) => new HeroScene(el, {
   anim: props.anim, interactive: props.interactive, petals: props.petals, dark: settings.dark
 }))
 
@@ -44,4 +50,7 @@ defineExpose({
 .hero-canvas { position: relative; width: 100%; touch-action: pan-y; }
 .hero-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .hero-canvas canvas:active { cursor: grabbing; }
+.hero-loading { pointer-events: none; }
+.fade-load-leave-active { transition: opacity 0.6s ease; }
+.fade-load-leave-to { opacity: 0; }
 </style>

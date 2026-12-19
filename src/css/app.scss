@@ -174,3 +174,14 @@ body.body--dark .lesson-page .stage {
     linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, #191a2c) 0%, var(--paper-2) 100%) !important;
 }
 .bottom-nav .q-tab { color: var(--ink-soft); }
+
+/* light, airy scrollbars: a thin brush-pink thumb on a transparent track */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--seal) 32%, transparent) transparent; }
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--seal) 28%, transparent);
+  border-radius: 99px; border: 2px solid transparent; background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--seal) 55%, transparent); }
+::-webkit-scrollbar-corner { background: transparent; }

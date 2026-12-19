@@ -20,7 +20,7 @@
           <div v-if="game.started" class="status silk-card q-mt-lg q-pa-md row items-center no-wrap">
             <span class="seal status-seal">{{ chapterGlyph }}</span>
             <div class="col q-ml-md">
-              <div class="head status-title">{{ story.chapters[game.chapter] }}</div>
+              <div class="head status-title">{{ chapterTitles[game.chapter] || '' }}</div>
               <div class="row items-center q-gutter-x-md q-mt-xs ink-soft">
                 <span><q-icon name="local_fire_department" color="primary" /> {{ t('stats.chi') }} {{ game.chi }}/{{ game.maxChi }}</span>
                 <span><q-icon name="spa" color="secondary" /> {{ t('stats.wisdom') }} {{ game.wisdom }}</span>
@@ -64,14 +64,14 @@
           <span class="form-hint ink-soft gt-xs">{{ t('home.formHint') }}</span>
         </div>
 
-        <transition-group tag="div" name="chip" class="moves-row q-mt-sm">
+        <transition-group ref="rowEl" tag="div" :name="dragIdx >= 0 ? 'chip' : 'chip-idle'" class="moves-row q-mt-sm">
           <div
             v-for="(m, i) in settings.formMoves" :key="m.key" :data-move-idx="i"
-            class="move-chip sortable" :class="{ active: current === m.key, off: !m.on, dragging: dragIdx === i }"
+            class="move-chip sortable" :class="{ active: current === m.key, off: !m.on, placeholder: dragIdx === i }"
           >
             <span
               class="drag-handle" role="button" tabindex="0" :aria-label="t('moves.' + m.key)"
-              @pointerdown="startDrag($event, i)" @keydown.left.prevent="settings.moveForm(i, i - 1)" @keydown.right.prevent="settings.moveForm(i, i + 1)"
+              @pointerdown="startDrag($event, i)" @contextmenu.prevent @keydown.left.prevent="settings.moveForm(i, i - 1)" @keydown.right.prevent="settings.moveForm(i, i + 1)"
             ><q-icon name="drag_indicator" size="18px" /></span>
             <button class="chip-play" @click="playOne(m.key)">
               <span class="brush move-glyph">{{ GLYPHS[m.key] }}</span><span class="chip-label">{{ t('moves.' + m.key) }}</span>
@@ -87,7 +87,7 @@
 
     <section class="page-wrap features">
       <div class="cloud-divider" />
-      <div class="grid-auto">
+      <div class="feature-grid">
         <router-link v-for="f in features" :key="f.key" :to="f.to" class="feature silk-card silk-card--tint q-pa-lg" :style="{ '--tint': f.color }">
           <span class="seal feature-seal" :style="{ background: f.color }">{{ f.glyph }}</span>
           <h3 class="q-mt-md">{{ t('home.' + f.key) }}</h3>
@@ -95,23 +95,35 @@
         </router-link>
       </div>
     </section>
+    <ScrollPad />
   </q-page>
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onBeforeUnmount, defineAsyncComponent, h } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import HeroCanvas from 'components/HeroCanvas.vue'
+import InkLoader from 'components/InkLoader.vue'
+import ScrollPad from 'components/ScrollPad.vue'
+const HeroCanvas = defineAsyncComponent({
+  loader: () => import('components/HeroCanvas.vue'),
+  loadingComponent: { render: () => h('div', { class: 'flex flex-center', style: 'height:100%' }, [h(InkLoader)]) },
+  delay: 0
+})
 import { useGameStore } from 'stores/game'
 import { useSettingsStore } from 'stores/settings'
-import { useContent } from 'src/composables/useContent'
 import { CHAPTERS } from 'src/data/story/structure'
 
-const { t } = useI18n()
+
+const { t, locale } = useI18n()
 const game = useGameStore()
 const router = useRouter()
-const { story } = useContent()
+// the full story text is large; the home page only needs chapter titles, so load it lazily
+const chapterTitles = ref({})
+watch(locale, async (loc) => {
+  const { storyText } = await import('src/data/story')
+  chapterTitles.value = storyText(loc).chapters
+}, { immediate: true })
 
 const hero = ref(null)
 const settings = useSettingsStore()
@@ -143,30 +155,103 @@ function toggleForm () {
 }
 
 // ---- drag to reorder (mouse, pen and touch via pointer events)
+// A floating copy of the chip follows the finger; the original stays in the list as a
+// placeholder and moves to the slot whose *layout* centre (offsetLeft/Top, unaffected by
+// the reorder animation) is nearest to the pointer. Because the placeholder itself is a
+// candidate, the order is stable while the pointer stays over it, so chips glide past each
+// other instead of flickering back and forth.
+const rowEl = ref(null)
 const dragIdx = ref(-1)
-function startDrag (e, i) {
-  e.preventDefault()
-  dragIdx.value = i
-  const move = (ev) => {
-    const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-move-idx]')
-    if (!el) return
-    const to = Number(el.dataset.moveIdx)
-    if (to !== dragIdx.value) { settings.moveForm(dragIdx.value, to); dragIdx.value = to }
-  }
-  const up = () => {
-    dragIdx.value = -1
-    window.removeEventListener('pointermove', move)
-    window.removeEventListener('pointerup', up)
-    window.removeEventListener('pointercancel', up)
-  }
-  window.addEventListener('pointermove', move)
-  window.addEventListener('pointerup', up)
-  window.addEventListener('pointercancel', up)
+let drag = null
+
+function chipEls () {
+  const row = rowEl.value?.$el || rowEl.value
+  return row ? [...row.querySelectorAll('[data-move-idx]')] : []
 }
+
+function startDrag (e, i) {
+  if (e.button !== undefined && e.button !== 0) return
+  e.preventDefault()
+  const handle = e.currentTarget
+  const chip = handle.closest('[data-move-idx]')
+  const rect = chip.getBoundingClientRect()
+  drag = { i, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, chip, rect, ghost: null, started: false, raf: 0, pid: e.pointerId, handle }
+  // listen on window: reordering moves the chip in the DOM, which would drop a pointer capture
+  window.addEventListener('pointermove', onDragMove, { passive: true })
+  window.addEventListener('pointerup', endDrag)
+  window.addEventListener('pointercancel', endDrag)
+}
+
+function beginGhost () {
+  const { chip, rect } = drag
+  const g = chip.cloneNode(true)
+  g.classList.add('drag-ghost')
+  g.classList.remove('placeholder')
+  Object.assign(g.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px', margin: '0', zIndex: 3000, pointerEvents: 'none' })
+  document.body.appendChild(g)
+  drag.ghost = g
+  drag.started = true
+  dragIdx.value = drag.i
+  navigator.vibrate?.(8)
+  tick()
+}
+
+function onDragMove (e) {
+  if (!drag || e.pointerId !== drag.pid) return
+  drag.x = e.clientX; drag.y = e.clientY
+  if (!drag.started && Math.hypot(drag.x - drag.x0, drag.y - drag.y0) > 4) beginGhost()
+}
+
+// per frame: move the ghost, pick the target slot, auto-scroll near the screen edges
+function tick () {
+  if (!drag) return
+  const { ghost, x, y, x0, y0 } = drag
+  ghost.style.transform = `translate(${x - x0}px, ${y - y0}px) scale(1.06) rotate(-1.5deg)`
+  const els = chipEls()
+  const row = rowEl.value?.$el || rowEl.value
+  const rb = row.getBoundingClientRect()
+  let best = -1; let bestD = Infinity
+  els.forEach((el) => {
+    const cx = rb.left + el.offsetLeft + el.offsetWidth / 2
+    const cy = rb.top + el.offsetTop + el.offsetHeight / 2
+    // rows count more than columns, so the slot follows the finger's row first
+    const d = Math.hypot((x - cx) / Math.max(el.offsetWidth, 1), ((y - cy) / Math.max(el.offsetHeight, 1)) * 1.6)
+    if (d < bestD) { bestD = d; best = Number(el.dataset.moveIdx) }
+  })
+  if (best >= 0 && best !== dragIdx.value) {
+    settings.moveForm(dragIdx.value, best)
+    dragIdx.value = best
+  }
+  const edge = 70
+  if (y < edge) window.scrollBy(0, -Math.ceil((edge - y) / 6))
+  else if (y > window.innerHeight - edge) window.scrollBy(0, Math.ceil((y - window.innerHeight + edge) / 6))
+  drag.raf = requestAnimationFrame(tick)
+}
+
+function endDrag () {
+  if (!drag) return
+  const d = drag
+  drag = null
+  cancelAnimationFrame(d.raf)
+  window.removeEventListener('pointermove', onDragMove)
+  window.removeEventListener('pointerup', endDrag)
+  window.removeEventListener('pointercancel', endDrag)
+  if (!d.ghost) { dragIdx.value = -1; return }
+  // glide the ghost into the placeholder, then reveal the chip
+  const target = chipEls().find(el => Number(el.dataset.moveIdx) === dragIdx.value)
+  const tb = target?.getBoundingClientRect()
+  const g = d.ghost
+  g.style.transition = 'transform 0.18s ease-out'
+  if (tb) g.style.transform = `translate(${tb.left - d.rect.left}px, ${tb.top - d.rect.top}px)`
+  setTimeout(() => { g.remove(); dragIdx.value = -1 }, 190)
+}
+
+onBeforeUnmount(() => { if (drag) { drag.ghost?.remove(); cancelAnimationFrame(drag.raf); drag = null } })
 
 const features = [
   { key: 'feat1', to: '/story', glyph: '书', color: '#f2a594' },
   { key: 'feat2', to: '/dojo', glyph: '拳', color: '#8fcdbd' },
+  { key: 'feat4', to: '/progress', glyph: '进', color: '#f3c77e' },
   { key: 'feat3', to: '/map', glyph: '山', color: '#b6a6ea' }
 ]
 const chapterGlyph = computed(() => CHAPTERS[game.chapter]?.glyph || '灯')
@@ -178,6 +263,9 @@ function begin () {
 </script>
 
 <style lang="scss" scoped>
+.feature-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 599px) { .feature-grid { grid-template-columns: 1fr; } }
 .hero-grid { display: grid; gap: 20px; grid-template-columns: 1fr; align-items: center; }
 @media (min-width: 1024px) { .hero-grid { grid-template-columns: 1.05fr 1fr; gap: 36px; } }
 .kicker { font-weight: 600; color: var(--ink-soft); }
@@ -223,7 +311,7 @@ function begin () {
 .form-progress { position: absolute; left: 0; bottom: 0; height: 3px; background: #fff8f0; transition: width 0.4s ease; }
 .form-hint { font-size: 11.5px; margin-left: 4px; }
 
-.moves-row { display: flex; flex-wrap: wrap; gap: 5px; padding: 2px; }
+.moves-row { position: relative; display: flex; flex-wrap: wrap; gap: 5px; padding: 2px; }
 .moves-label { font-size: 16px; flex: none; }
 .move-chip {
   flex: none; display: inline-flex; align-items: center; gap: 5px; border: 1.5px solid var(--line); background: var(--paper-2);
@@ -234,8 +322,8 @@ function begin () {
 }
 .move-chip.sortable { padding: 1px 3px 1px 0; gap: 0; cursor: default; user-select: none; -webkit-user-select: none; }
 .move-chip.sortable.off { opacity: 0.5; }
-.move-chip.sortable.dragging { box-shadow: 0 12px 24px -10px rgba(60, 30, 50, 0.45); border-color: var(--seal); transform: scale(1.05); z-index: 2; }
-.drag-handle { display: grid; place-items: center; width: 22px; height: 30px; color: var(--ink-soft); cursor: grab; touch-action: none; border-radius: 8px; &:active { cursor: grabbing; } &:focus-visible { outline: 2px solid var(--seal); } }
+.move-chip.sortable.placeholder { opacity: 1; border-style: dashed; border-color: var(--seal); background: color-mix(in srgb, var(--seal) 8%, transparent); > * { visibility: hidden; } }
+.drag-handle { display: grid; place-items: center; width: 26px; height: 32px; color: var(--ink-soft); cursor: grab; touch-action: none; border-radius: 8px; &:active { cursor: grabbing; } &:focus-visible { outline: 2px solid var(--seal); } }
 .chip-play { display: inline-flex; align-items: center; gap: 5px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 5px 2px 0; min-height: 28px; }
 .tick {
   width: 19px; height: 19px; border-radius: 6px; border: 1.5px solid var(--ink-soft); background: transparent; color: #fff8f0;
@@ -243,7 +331,7 @@ function begin () {
   &.on { background: #5fae8e; border-color: #5fae8e; }
 }
 .move-chip.active .tick { border-color: #fff8f0; }
-.chip-move { transition: transform 0.25s ease; }
+.chip-move { transition: transform 0.22s cubic-bezier(.2, .8, .2, 1); }
 .chip-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .move-glyph { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--seal); color: #fff8f0; font-size: 13px; flex: none; }
 
@@ -259,4 +347,13 @@ function begin () {
 
 .feature { text-decoration: none; color: var(--ink); display: block; transition: transform 0.2s; &:hover { transform: translateY(-4px); } h3 { font-size: 26px; } }
 .feature-seal { width: 52px; height: 52px; font-size: 30px; }
+</style>
+
+<style lang="scss">
+/* the floating copy lives in <body>, outside the scoped styles */
+.drag-ghost {
+  box-shadow: 0 18px 34px -12px rgba(60, 30, 50, 0.5) !important; border-color: var(--seal) !important;
+  background: var(--paper, #fff8f0) !important; cursor: grabbing; will-change: transform; opacity: 0.97;
+}
+body.body--dark .drag-ghost { background: #2a2840 !important; }
 </style>

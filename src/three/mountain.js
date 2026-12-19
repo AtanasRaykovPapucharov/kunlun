@@ -4,6 +4,9 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { heightAt, farHeight, pilgrimPath, RIVER, RIVER_OUT, LAKE, TOWN, EXT, MIN_ALT, MAX_ALT } from './terrain'
 
+// phones and tablets: lower pixel ratio and shadow resolution for a faster start
+const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
 const UNIT = 100 // world units per map unit (the Kunlun massif is 100 × 100)
 const SIZE = EXT.span * UNIT // the whole map, town included
 const CX = EXT.x0 + EXT.span / 2
@@ -94,7 +97,7 @@ export class MountainScene {
     this.canvas = canvas
     this.onSelect = onSelect
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.shadowMap.enabled = true
 
@@ -107,7 +110,7 @@ export class MountainScene {
     const sun = new THREE.DirectionalLight(0xfff0e0, 2.0)
     sun.position.set(-60, 80, 40)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048)
     Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, near: 1, far: 300 })
     this.scene.add(sun)
     this.sun = sun

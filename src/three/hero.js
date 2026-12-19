@@ -12,6 +12,9 @@ import { clothMaterial, rubberMaterial } from './materials'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { HEAD_R, HEAD_C, EYE, SKIN, headGeometry, skinTexture, eyeTexture, hairTextures, hairGeometry, taperTube, LID_POSES, expressionFor } from './face'
 
+// phones and tablets: lower pixel ratio and shadow resolution for a faster start
+const COARSE = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
 const SOLE = 0xf2e8da
 const COL = {
   skin: 0xf4d3b8,
@@ -485,7 +488,7 @@ export class HeroScene {
   constructor (canvas, { anim = 'idle', interactive = true, platform = true, petals = true, dark = false } = {}) {
     this.canvas = canvas
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: false })
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -507,7 +510,7 @@ export class HeroScene {
     const sun = new THREE.DirectionalLight(0xfff3e6, 3.1)
     sun.position.set(2.5, 5, 3.5)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.set(COARSE ? 1024 : 2048, COARSE ? 1024 : 2048)
     sun.shadow.radius = 4
     sun.shadow.normalBias = 0.02
     sun.shadow.camera.left = -2; sun.shadow.camera.right = 2

@@ -77,10 +77,12 @@
     </div>
 
     <PracticeDialog v-if="practiceTech" v-model="practiceOpen" :style-id="lesson.id" :style-label="txt.name" :hanzi="lesson.hanzi[0]" :color="lesson.color" :tech="practiceTech" :tech-name="txt.techniques[practiceTech.id].name" />
+    <ScrollPad />
   </q-page>
 </template>
 
 <script setup>
+import ScrollPad from 'components/ScrollPad.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import HeroCanvas from 'components/HeroCanvas.vue'
