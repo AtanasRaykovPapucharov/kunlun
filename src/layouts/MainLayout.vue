@@ -3,6 +3,8 @@
     <div class="silk-bg" />
     <q-header class="app-header" :class="{ scrolled }">
       <q-toolbar class="q-px-md">
+        <!-- обратно към Game Book Hub (на телефон – само логото) -->
+        <gbh-hub-link class="hub-link q-mr-sm" style="--gbh-link-color: var(--seal); --gbh-link-text: var(--ink); --gbh-link-bg: var(--card); --gbh-link-border: var(--line)"></gbh-hub-link>
         <router-link to="/" class="brand row items-center no-wrap">
           <span class="seal brand-seal">昆</span>
           <span class="column q-ml-sm">
@@ -85,6 +87,8 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
 .brand-seal { width: 38px; height: 38px; font-size: 24px; transform: rotate(-4deg); }
 .brand-title { font-size: 21px; line-height: 1; }
 .brand-sub { font-size: 14px; color: var(--seal); line-height: 1.1; }
+/* с бутона към Game Book Hub в хедъра: на тесен телефон – само печатът на книгата */
+@media (max-width: 440px) { .brand .column { display: none; } }
 .desk-nav { gap: 4px; }
 .desk-link {
   display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px;

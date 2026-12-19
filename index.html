@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="bg">
   <head>
-    <title><%= productName %></title>
+    <!-- Game Book Hub: пропускът (?gbh_token / ?gbh_api) и маркерът ?gbh_c не остават в адреса -->
+    <script>(function(){try{var u=new URL(location.href),q=u.searchParams;if(q.has('gbh_token')||q.has('gbh_api')||q.has('gbh_c')){if(q.get('gbh_api'))sessionStorage.setItem('gbh_api',q.get('gbh_api'));q.delete('gbh_token');q.delete('gbh_api');q.delete('gbh_c');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}})()</script>
+    <title>Пътят към Кунлун – Книга-игра с кунг-фу и даоска мъдрост | Game Book Hub</title>
     <meta charset="utf-8">
     <meta name="description" content="<%= productDescription %>">
     <meta name="format-detection" content="telephone=no">
@@ -9,6 +11,25 @@
     <meta name="viewport" content="user-scalable=no, initial-scale=1, maximum-scale=1, minimum-scale=1, width=device-width, viewport-fit=cover">
     <meta name="theme-color" content="#fbf3e8">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <!-- gbh-seo -->
+    <link rel="canonical" href="https://gamebookhub.com/kunlun/">
+    <meta property="og:type" content="book">
+    <meta property="og:site_name" content="Game Book Hub">
+    <meta property="og:title" content="Пътят към Кунлун – Книга-игра с кунг-фу и даоска мъдрост">
+    <meta property="og:description" content="Ли Юн, млад калиграф, натопен за убийството на учителя си, бяга към Кунлун. 9 глави, 8 стила кунг-фу, 24 урока с 3D демонстрации и 5 финала.">
+    <meta property="og:url" content="https://gamebookhub.com/kunlun/">
+    <meta property="og:image" content="https://gamebookhub.com/og/kunlun.jpg?v=3">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Пътят към Кунлун">
+    <meta property="og:locale" content="bg_BG">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Пътят към Кунлун – Книга-игра с кунг-фу и даоска мъдрост">
+    <meta name="twitter:description" content="Ли Юн, млад калиграф, натопен за убийството на учителя си, бяга към Кунлун. 9 глави, 8 стила кунг-фу, 24 урока с 3D демонстрации и 5 финала.">
+    <meta name="twitter:image" content="https://gamebookhub.com/og/kunlun.jpg?v=3">
+    <!-- /gbh-seo -->
+    <!-- бутонът „обратно към Game Book Hub“ (<gbh-hub-link> в хедъра) -->
+    <script src="https://gamebookhub.com/embed/hub-link.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">

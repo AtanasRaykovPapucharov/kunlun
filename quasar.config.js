@@ -3,7 +3,8 @@ import { defineConfig } from '#q-app/wrappers'
 
 export default defineConfig(() => {
   return {
-    boot: ['fonts', 'i18n'],
+    // gbh е първи: облачният прогрес от Game Book Hub се връща, преди книгата да прочете localStorage
+    boot: ['gbh', 'fonts', 'i18n'],
     css: ['app.scss'],
     extras: ['material-icons', 'material-icons-outlined'],
 
@@ -13,7 +14,15 @@ export default defineConfig(() => {
         node: 'node20'
       },
       vueRouterMode: 'hash',
+      // <gbh-hub-link> е custom element от gamebookhub.com/embed/hub-link.js
+      viteVuePluginOptions: {
+        template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('gbh-') } }
+      },
       publicPath: './',
+      // относителни пътища (./assets/…) – книгата работи и на собствения си адрес, и под gamebookhub.com/kunlun/
+      extendViteConf (viteConf) {
+        viteConf.base = './'
+      },
       chunkSizeWarningLimit: 1400
     },
 
