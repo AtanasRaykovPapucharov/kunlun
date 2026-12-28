@@ -10,6 +10,7 @@
         <InkLoader />
       </div>
     </transition>
+    <ViewLock :scene="ready ? scene : null" :target="wrap" />
     <slot />
   </div>
 </template>
@@ -20,6 +21,7 @@ import { HeroScene } from 'src/three/hero'
 import { useThreeCanvas } from 'src/composables/useThreeCanvas'
 import { useSettingsStore } from 'stores/settings'
 import InkLoader from 'components/InkLoader.vue'
+import ViewLock from 'components/ViewLock.vue'
 
 const props = defineProps({
   anim: { type: String, default: 'idle' },
@@ -47,7 +49,7 @@ defineExpose({
 </script>
 
 <style scoped>
-.hero-canvas { position: relative; width: 100%; touch-action: pan-y; }
+.hero-canvas { position: relative; width: 100%; touch-action: pan-y; border-radius: inherit; }
 .hero-canvas canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .hero-canvas canvas:active { cursor: grabbing; }
 .hero-loading { pointer-events: none; }

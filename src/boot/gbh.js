@@ -21,10 +21,6 @@ export default async ({ router, store }) => {
 
   // прогрес и резултати към профила в хъба – след като книгата е тръгнала
   router?.isReady().then(() => {
-    try {
-      connectHub({ store, gbh })
-    } catch (e) {
-      console.warn('[gbh]', e)
-    }
+    connectHub({ store, gbh }).catch((e) => console.warn('[gbh]', e))
   })
 }

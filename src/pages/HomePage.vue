@@ -37,7 +37,7 @@
           <HeroCanvas ref="hero" anim="salute" height="100%" />
           <div class="stage-caption">
             <div class="head">{{ t('home.hero') }}</div>
-            <div class="ink-soft text-caption"><q-icon name="360" /> {{ t('home.drag') }}</div>
+            <div class="ink-soft text-caption"><q-icon name="360" /> {{ touchUi ? t('view.lockedHint') : t('home.drag') }}</div>
           </div>
         </div>
       </div>
@@ -95,7 +95,6 @@
         </router-link>
       </div>
     </section>
-    <ScrollPad />
   </q-page>
 </template>
 
@@ -104,7 +103,7 @@ import { computed, ref, watch, onBeforeUnmount, defineAsyncComponent, h } from '
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import InkLoader from 'components/InkLoader.vue'
-import ScrollPad from 'components/ScrollPad.vue'
+import { ensureContent, storyText } from 'src/data/content'
 const HeroCanvas = defineAsyncComponent({
   loader: () => import('components/HeroCanvas.vue'),
   loadingComponent: { render: () => h('div', { class: 'flex flex-center', style: 'height:100%' }, [h(InkLoader)]) },
@@ -116,12 +115,13 @@ import { CHAPTERS } from 'src/data/story/structure'
 
 
 const { t, locale } = useI18n()
+const touchUi = typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches
 const game = useGameStore()
 const router = useRouter()
 // the full story text is large; the home page only needs chapter titles, so load it lazily
 const chapterTitles = ref({})
 watch(locale, async (loc) => {
-  const { storyText } = await import('src/data/story')
+  await ensureContent(loc)
   chapterTitles.value = storyText(loc).chapters
 }, { immediate: true })
 

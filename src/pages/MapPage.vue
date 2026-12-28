@@ -17,7 +17,7 @@
           <TopoMap v-if="view === '2d'" :stations="stationList" :labels="labels" :visited="game.stations" :current="current" :selected="selected" :travelled-frac="travelledFrac" @select="select" />
           <div v-else class="three-box silk-card overflow-hidden">
             <MountainCanvas :key="locale" :stations="stationList" :labels="labels" :current="current" :focus="selected" @select="select" />
-            <div class="hint3d chip-soft"><q-icon name="touch_app" />{{ t('map.hint3d') }}</div>
+            <div class="hint3d chip-soft"><q-icon name="touch_app" />{{ touchUi ? t('map.hint3dTouch') : t('map.hint3d') }}</div>
           </div>
         </div>
         <div class="legend row q-gutter-sm q-mt-sm items-center">
@@ -63,12 +63,10 @@
         </div>
       </div>
     </div>
-    <ScrollPad v-if="view === '3d'" />
   </q-page>
 </template>
 
 <script setup>
-import ScrollPad from 'components/ScrollPad.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TopoMap from 'components/TopoMap.vue'
@@ -77,6 +75,7 @@ import { stations } from 'src/data/map'
 import { useGameStore } from 'stores/game'
 import { useSettingsStore } from 'stores/settings'
 import { useContent } from 'src/composables/useContent'
+const touchUi = typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches
 
 const { t } = useI18n()
 const game = useGameStore()
@@ -107,7 +106,7 @@ function select (id) { selected.value = id }
   &.active { background: var(--seal); color: #fff8f0; }
 }
 .three-box { position: relative; height: min(72vh, 640px); min-height: 380px; }
-.hint3d { position: absolute; left: 12px; bottom: 12px; font-size: 12px; pointer-events: none; background: var(--card); }
+.hint3d { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 130px); font-size: 12px; pointer-events: none; background: var(--card); z-index: 4; }
 .lg-line { display: inline-block; width: 22px; height: 4px; border-radius: 4px; &.path { background: repeating-linear-gradient(90deg, #e2574c 0 6px, transparent 6px 10px); } &.river { background: #79bfe0; height: 6px; } }
 .lg-dot.lake { display: inline-block; width: 14px; height: 10px; border-radius: 50%; background: #9fd3ee; border: 1.5px solid #5aa5cf; }
 .lg-ramp { display: inline-block; width: 40px; height: 10px; border-radius: 4px; background: linear-gradient(90deg, #a9dcc0, #e8e6a8, #f6cba4, #d5b6dd, #fff); border: 1px solid var(--line); }

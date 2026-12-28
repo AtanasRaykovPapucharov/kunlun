@@ -1,6 +1,7 @@
 // UI strings. Story and lesson texts live in src/data/*/<locale>.js
 const bg = {
   app: { title: 'Пътят към Кунлун', hanzi: '昆仑之路', subtitle: 'Книга-игра в стария Китай', tagline: 'Натопен от Черния лотос. Преследван от закона. Една планина, седем храма и пътят към истината.' },
+  view: { rotate: 'Завърти', done: 'Готово', lockedHint: 'Натисни „Завърти“, за да въртиш и мащабираш изгледа', wheelHint: 'Ctrl + колелце — мащаб', wheelHintMac: '⌘ + колелце — мащаб' },
   nav: { home: 'Начало', story: 'История', map: 'Карта', dojo: 'Доджо', progress: 'Напредък' },
   theme: { light: 'Светла', dark: 'Тъмна', toggle: 'Смени темата' },
   lang: { label: 'Език' },
@@ -58,7 +59,8 @@ const bg = {
     goLesson: 'Урок',
     km: 'км',
     north: 'С',
-    hint3d: 'Влачи, за да въртиш; щипни или скролни за мащаб; докосни храм.',
+    hint3d: 'Влачи, за да въртиш; Ctrl + колелце за мащаб; кликни храм.',
+    hint3dTouch: 'Докосни храм. „Завърти“ отключва въртенето и мащаба.',
     peak: 'Връх'
   },
   stations: {
@@ -133,11 +135,12 @@ const bg = {
     ok: 'Да'
   },
   tone: { best: 'Най-добрият финал', good: 'Добър финал', bittersweet: 'Горчиво-сладък финал', dark: 'Тъмен финал', fail: 'Провал' },
-  common: { close: 'Затвори', open: 'Отвори', loading: 'Зарежда', scrollUp: 'Нагоре', scrollDown: 'Надолу' }
+  common: { close: 'Затвори', open: 'Отвори', loading: 'Зарежда' }
 }
 
 const en = {
   app: { title: 'The Road to Kunlun', hanzi: '昆仑之路', subtitle: 'A gamebook of old China', tagline: 'Framed by the Black Lotus. Hunted by the law. One mountain, seven temples and the road to the truth.' },
+  view: { rotate: 'Rotate', done: 'Done', lockedHint: 'Tap “Rotate” to turn and zoom the view', wheelHint: 'Ctrl + scroll to zoom', wheelHintMac: '⌘ + scroll to zoom' },
   nav: { home: 'Home', story: 'Story', map: 'Map', dojo: 'Dojo', progress: 'Progress' },
   theme: { light: 'Light', dark: 'Dark', toggle: 'Toggle theme' },
   lang: { label: 'Language' },
@@ -195,7 +198,8 @@ const en = {
     goLesson: 'Lesson',
     km: 'km',
     north: 'N',
-    hint3d: 'Drag to orbit, pinch or scroll to zoom, tap a temple.',
+    hint3d: 'Drag to orbit, Ctrl + scroll to zoom, click a temple.',
+    hint3dTouch: 'Tap a temple. “Rotate” unlocks turning and zoom.',
     peak: 'Peak'
   },
   stations: {
@@ -270,11 +274,12 @@ const en = {
     ok: 'Yes'
   },
   tone: { best: 'Best ending', good: 'Good ending', bittersweet: 'Bittersweet ending', dark: 'Dark ending', fail: 'Failure' },
-  common: { close: 'Close', open: 'Open', loading: 'Loading', scrollUp: 'Scroll up', scrollDown: 'Scroll down' }
+  common: { close: 'Close', open: 'Open', loading: 'Loading' }
 }
 
 const es = {
   app: { title: 'El camino a Kunlun', hanzi: '昆仑之路', subtitle: 'Un librojuego de la antigua China', tagline: 'Acusado por el Loto Negro. Perseguido por la ley. Una montaña, siete templos y el camino hacia la verdad.' },
+  view: { rotate: 'Girar', done: 'Listo', lockedHint: 'Pulsa «Girar» para girar y acercar la vista', wheelHint: 'Ctrl + rueda para ampliar', wheelHintMac: '⌘ + rueda para ampliar' },
   nav: { home: 'Inicio', story: 'Historia', map: 'Mapa', dojo: 'Dojo', progress: 'Progreso' },
   theme: { light: 'Claro', dark: 'Oscuro', toggle: 'Cambiar tema' },
   lang: { label: 'Idioma' },
@@ -332,7 +337,8 @@ const es = {
     goLesson: 'Lección',
     km: 'km',
     north: 'N',
-    hint3d: 'Arrastra para girar, pellizca o usa la rueda para acercar, toca un templo.',
+    hint3d: 'Arrastra para girar, Ctrl + rueda para acercar, haz clic en un templo.',
+    hint3dTouch: 'Toca un templo. «Girar» desbloquea el giro y el zoom.',
     peak: 'Cima'
   },
   stations: {
@@ -407,11 +413,12 @@ const es = {
     ok: 'Sí'
   },
   tone: { best: 'El mejor final', good: 'Buen final', bittersweet: 'Final agridulce', dark: 'Final oscuro', fail: 'Fracaso' },
-  common: { close: 'Cerrar', open: 'Abrir', loading: 'Cargando', scrollUp: 'Subir', scrollDown: 'Bajar' }
+  common: { close: 'Cerrar', open: 'Abrir', loading: 'Cargando' }
 }
 
 const zh = {
   app: { title: '昆仑之路', hanzi: '昆仑之路', subtitle: '古代中国的互动小说', tagline: '被黑莲会陷害，被官府追捕。一座山，七座寺，一条通往真相的路。' },
+  view: { rotate: '旋转', done: '完成', lockedHint: '点“旋转”即可转动和缩放视图', wheelHint: 'Ctrl + 滚轮 缩放', wheelHintMac: '⌘ + 滚轮 缩放' },
   nav: { home: '首页', story: '故事', map: '地图', dojo: '武馆', progress: '进度' },
   theme: { light: '浅色', dark: '深色', toggle: '切换主题' },
   lang: { label: '语言' },
@@ -469,7 +476,8 @@ const zh = {
     goLesson: '课程',
     km: '公里',
     north: '北',
-    hint3d: '拖动旋转，双指或滚轮缩放，点击寺庙。',
+    hint3d: '拖动旋转，Ctrl + 滚轮缩放，点击寺庙。',
+    hint3dTouch: '点击寺庙。点“旋转”可转动和缩放。',
     peak: '主峰'
   },
   stations: {
@@ -544,7 +552,7 @@ const zh = {
     ok: '确定'
   },
   tone: { best: '最佳结局', good: '好结局', bittersweet: '苦乐参半的结局', dark: '黑暗结局', fail: '失败' },
-  common: { close: '关闭', open: '打开', loading: '加载中', scrollUp: '向上', scrollDown: '向下' }
+  common: { close: '关闭', open: '打开', loading: '加载中' }
 }
 
 export default { bg, en, es, zh }

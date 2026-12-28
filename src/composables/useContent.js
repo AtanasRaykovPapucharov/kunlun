@@ -1,7 +1,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { storyText } from 'src/data/story'
-import { lessonsText } from 'src/data/lessons'
+import { storyText, lessonsText } from 'src/data/content'
 
 export function useContent () {
   const { locale } = useI18n()

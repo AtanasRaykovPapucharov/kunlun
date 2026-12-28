@@ -841,6 +841,13 @@ export class HeroScene {
   start () { if (this.running) return; this.running = true; this.clock.getDelta(); this.loop() }
   stop () { this.running = false; cancelAnimationFrame(this.raf) }
 
+  // touch devices: the view can be locked so a swipe scrolls the page instead of turning the scene
+  setInteractive (on) {
+    if (!this.controls) return
+    this.controls.enabled = on
+    this.renderer.domElement.style.touchAction = on ? 'none' : 'pan-y'
+  }
+
   dispose () {
     this.stop()
     this.fx?.dispose()

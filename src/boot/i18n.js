@@ -1,6 +1,7 @@
 import { defineBoot } from '#q-app/wrappers'
 import { createI18n } from 'vue-i18n'
 import messages from 'src/i18n'
+import { ensureContent } from 'src/data/content'
 
 function initialLocale () {
   try {
@@ -19,6 +20,11 @@ export const i18n = createI18n({
   messages
 })
 
-export default defineBoot(({ app }) => {
+export default defineBoot(({ app, router }) => {
   app.use(i18n)
+  // pages with story or lesson texts wait for the current language's chunk
+  router.beforeEach((to) => {
+    if (to.matched.some(r => r.meta.content)) return ensureContent(i18n.global.locale.value).then(() => true, () => true)
+    return true
+  })
 })

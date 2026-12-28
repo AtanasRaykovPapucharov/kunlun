@@ -22,6 +22,11 @@ export default defineConfig(() => {
       // относителни пътища (./assets/…) – книгата работи и на собствения си адрес, и под gamebookhub.com/kunlun/
       extendViteConf (viteConf) {
         viteConf.base = './'
+        // three.js in its own long-cached chunk, shared by the hero and the 3D map
+        viteConf.build = viteConf.build || {}
+        const ro = (viteConf.build.rollupOptions = viteConf.build.rollupOptions || {})
+        const out = Array.isArray(ro.output) ? ro.output[0] : (ro.output = ro.output || {})
+        out.manualChunks = (id) => (id.includes('/node_modules/three/') ? 'three' : undefined)
       },
       chunkSizeWarningLimit: 1400
     },

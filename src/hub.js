@@ -8,7 +8,7 @@
 import { watch } from 'vue'
 import { useGameStore } from './stores/game'
 import { CHAPTERS } from './data/story/structure'
-import { storyText } from './data/story'
+import { ensureContent, storyText } from './data/content'
 
 // ---- общо за всички книги: безопасно извикване (книгата никога не спира заради хъба) ----
 export const safe = (fn) => {
@@ -40,8 +40,10 @@ export const statusIfChanged = (gbh, s) => {
 /** резултат 0–100 според финала (най-добрият → 100) */
 const SCORE = { ink: 100, justice: 85, cloud: 60, tiger: 40 }
 
-export function connectHub ({ store, gbh }) {
+export async function connectHub ({ store, gbh }) {
   const game = useGameStore(store)
+  // chapter and ending names for the hub profile, in Bulgarian and English (loaded lazily)
+  await Promise.all([ensureContent('bg'), ensureContent('en')])
   const BG = storyText('bg')
   const EN = storyText('en')
   const last = CHAPTERS.length - 1
@@ -52,10 +54,12 @@ export function connectHub ({ store, gbh }) {
     const ch = game.chapter
     const end = game.current?.ending
     const name = (T, e) => T.endings?.[e]?.name || ''
+    // „Падението“ е финал, но не и завършване – процентът остава според главата
+    const done = end && end !== 'fall'
     statusIfChanged(gbh, {
       label: end ? `Финал: ${name(BG, end)}` : `Глава ${ch + 1}: ${BG.chapters[ch] || ''}`,
       label_en: end ? `Ending: ${name(EN, end)}` : `Chapter ${ch + 1}: ${EN.chapters[ch] || ''}`,
-      percent: end ? 100 : Math.round((ch / last) * 100)
+      percent: done ? 100 : Math.round((ch / last) * 100)
     })
   }
   sendStatus()

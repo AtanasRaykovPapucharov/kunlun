@@ -136,7 +136,7 @@ export class MountainScene {
     this.controls.autoRotate = true
     this.controls.autoRotateSpeed = 0.35
     this.controls.update()
-    canvas.addEventListener('pointerdown', () => { this.controls.autoRotate = false })
+    canvas.addEventListener('pointerdown', () => { if (this.controls.enabled) this.controls.autoRotate = false })
 
     this.raycaster = new THREE.Raycaster()
     this.pointer = new THREE.Vector2()
@@ -149,7 +149,7 @@ export class MountainScene {
   }
 
   buildTerrain (dark) {
-    const N = 340
+    const N = COARSE ? 250 : 340
     const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N)
     geo.rotateX(-Math.PI / 2)
     const pos = geo.attributes.position
@@ -203,7 +203,7 @@ export class MountainScene {
   // the land beyond the map, out to the horizon: the far Kunlun ranges, loess hills,
   // the river winding on to the plains; seen but never reached
   buildHinterland () {
-    const SEG = 360; const R = 1500
+    const SEG = COARSE ? 240 : 360; const R = 1500
     const geo = new THREE.PlaneGeometry(2, 2, SEG, SEG)
     geo.rotateX(-Math.PI / 2)
     const pos = geo.attributes.position
@@ -235,7 +235,7 @@ export class MountainScene {
 
     // scattered pine woods on the near hills
     const list = []
-    for (let i = 0; list.length < 1000 && i < 30000; i++) {
+    for (let i = 0; list.length < (COARSE ? 600 : 1000) && i < 30000; i++) {
       const x = EXT.x0 - 1.4 + rnd(i * 3 + 101) * (EXT.span + 2.8)
       const y = EXT.y0 - 1.4 + rnd(i * 3 + 102) * (EXT.span + 2.8)
       if (x > EXT.x0 && x < EXT.x0 + EXT.span && y > EXT.y0 && y < EXT.y0 + EXT.span) continue
@@ -329,7 +329,7 @@ export class MountainScene {
     const trunk = new THREE.CylinderGeometry(0.1, 0.13, 0.5, 5); trunk.translate(0, 0.25, 0)
     const crown = new THREE.IcosahedronGeometry(0.75, 0); crown.translate(0, 1.05, 0)
     const pines = []; const blossoms = []
-    for (let i = 0; pines.length < 1300 && i < 40000; i++) {
+    for (let i = 0; pines.length < (COARSE ? 850 : 1300) && i < 40000; i++) {
       const x = EXT.x0 + rnd(i * 2) * EXT.span; const y = EXT.y0 + rnd(i * 2 + 1) * EXT.span
       const h = heightAt(x, y)
       let rd = 1
@@ -629,6 +629,13 @@ export class MountainScene {
 
   start () { if (this.running) return; this.running = true; this.clock.getDelta(); this.loop() }
   stop () { this.running = false; cancelAnimationFrame(this.raf) }
+
+  // touch devices: the view can be locked so a swipe scrolls the page instead of turning the scene
+  setInteractive (on) {
+    if (!this.controls) return
+    this.controls.enabled = on
+    this.renderer.domElement.style.touchAction = on ? 'none' : 'pan-y'
+  }
 
   dispose () {
     this.stop()
