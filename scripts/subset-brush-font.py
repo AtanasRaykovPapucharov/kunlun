@@ -21,9 +21,19 @@ for f in glob.glob(os.path.join(ROOT, 'src/**/*.*'), recursive=True):
     # the Chinese story and lesson texts are set in Noto Serif SC, not in the brush font
     if not f.endswith(('.vue', '.js')) or re.search(r'/(story|lessons)/zh(\.extra)?\.js$', f) or f == RANGE:
         continue
-    chars |= set(CJK.findall(open(f, encoding='utf8').read()))
+    text = open(f, encoding='utf8').read()
+    # the lexicon's Chinese explanations are in Noto Serif SC; only its headwords use the brush
+    if f.endswith('/data/lore.js'):
+        text = ' '.join(re.findall(r"hanzi: '([^']*)'", text))
+    chars |= set(CJK.findall(text))
 
-text = ''.join(sorted(chars))
+# characters the brush font does not have would make the browser fetch the full file for nothing
+from fontTools.ttLib import TTFont
+cmap = TTFont(SRC).getBestCmap()
+missing = [c for c in sorted(chars) if ord(c) not in cmap and not c.isspace()]
+if missing:
+    print('Not in Ma Shan Zheng (show these with another font):', ' '.join(missing))
+text = ''.join(c for c in sorted(chars) if ord(c) in cmap)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 subprocess.run(['pyftsubset', SRC, f'--text={text}', '--flavor=woff2', f'--output-file={OUT}', '--layout-features=*'], check=True)
 codes = ','.join(f'U+{ord(c):04X}' for c in text)

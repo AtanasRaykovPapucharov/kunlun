@@ -113,6 +113,19 @@
       </div>
     </section>
 
+    <!-- Lexicon of the East -->
+    <section class="q-mt-lg">
+      <h2 class="sec">{{ loreText.title }} · {{ loreFound }}/{{ LORE.length }}</h2>
+      <div class="text-caption ink-soft">{{ loreText.hint }}</div>
+      <div class="lore-grid q-mt-sm">
+        <button v-for="e in LORE" :key="e.id" type="button" class="lore-tile silk-card" :class="{ off: !hasLore(e.id) }" :disabled="!hasLore(e.id)" @click="loreOpen = e.id">
+          <span class="lt-hanzi" :class="e.plain ? 'kai' : 'brush'">{{ e.hanzi }}</span>
+          <span class="lt-name">{{ hasLore(e.id) ? loreText.entries[e.id].name : loreText.locked }}</span>
+        </button>
+      </div>
+    </section>
+    <LoreDialog :id="loreOpen" @close="loreOpen = ''" />
+
     <section class="q-mt-xl row q-gutter-sm">
       <q-btn outline color="negative" class="pill-btn" icon="delete_sweep" :label="t('progress.resetStory')" @click="confirm(() => game.wipe())" />
       <q-btn outline color="negative" class="pill-btn" icon="delete_outline" :label="t('progress.resetTraining')" @click="confirm(() => training.wipe())" />
@@ -121,7 +134,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import { CHAPTERS, ENDINGS, SCROLLS } from 'src/data/story/structure'
@@ -129,10 +142,16 @@ import { LESSONS, lessonById } from 'src/data/lessons/structure'
 import { useGameStore } from 'stores/game'
 import { useTrainingStore } from 'stores/training'
 import { useContent } from 'src/composables/useContent'
+import LoreDialog from 'components/LoreDialog.vue'
+import { LORE, LORE_TEXT } from 'src/data/lore'
 
 const $q = useQuasar()
 const { t } = useI18n()
 const game = useGameStore()
+const loreOpen = ref('')
+const loreText = computed(() => LORE_TEXT[locale.value] || LORE_TEXT.en)
+const hasLore = (id) => (game.lore || []).includes(id)
+const loreFound = computed(() => LORE.filter(e => hasLore(e.id)).length)
 const training = useTrainingStore()
 const { story, lessons, locale } = useContent()
 
@@ -177,6 +196,15 @@ function confirm (fn) {
 html:lang(zh) .s-quote { font-style: normal; }
 .s-lesson { font-size: 14px; color: var(--ink-soft); }
 .locked-scroll { color: var(--ink-soft); }
+.lore-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.lore-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px; cursor: pointer; text-align: center;
+  font: inherit; color: var(--ink); border: 1px solid var(--line); transition: transform 0.15s, border-color 0.2s;
+  &:hover:not(.off) { transform: translateY(-2px); border-color: var(--seal); }
+  &.off { opacity: 0.45; cursor: default; .lt-hanzi { color: var(--ink-soft); } }
+}
+.lt-hanzi { font-size: 28px; color: var(--seal); line-height: 1.1; }
+.lt-name { font-size: 13px; line-height: 1.3; }
 .endings { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 .ending { padding: 16px; text-align: center; &.off { opacity: 0.55; } }
 .e-glyph { font-size: 44px; line-height: 1.1; display: block; color: var(--seal); }

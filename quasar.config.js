@@ -24,6 +24,7 @@ export default defineConfig(() => {
         viteConf.base = './'
         // three.js in its own long-cached chunk, shared by the hero and the 3D map
         viteConf.build = viteConf.build || {}
+        viteConf.build.chunkSizeWarningLimit = 1400 // three.js alone is ~560 KB (≈140 KB gzip)
         const ro = (viteConf.build.rollupOptions = viteConf.build.rollupOptions || {})
         const out = Array.isArray(ro.output) ? ro.output[0] : (ro.output = ro.output || {})
         out.manualChunks = (id) => (id.includes('/node_modules/three/') ? 'three' : undefined)

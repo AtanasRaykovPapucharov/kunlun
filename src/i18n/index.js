@@ -20,6 +20,7 @@ const bg = {
   },
   moves: { sideKick: 'Страничен ритник', elbow: 'Лакът', doublePalm: 'Двойна длан', dropStance: 'Пу бу', mantis: 'Богомолка', snake: 'Змия', salute: 'Поздрав', punch: 'Юмрук', kick: 'Ритник', horse: 'Кон', crane: 'Жерав', taiji: 'Тайдзи', tiger: 'Тигър', drunken: 'Пиян', bagua: 'Багуа', kata: 'Ката' },
   story: {
+    readAloud: 'Прочети на глас', stopReading: 'Спри четенето',
     chapter: 'Глава',
     prologue: 'Пролог',
     choose: 'Какво ще направиш?',
@@ -159,6 +160,7 @@ const en = {
   },
   moves: { sideKick: 'Side kick', elbow: 'Elbow', doublePalm: 'Double palm', dropStance: 'Drop stance', mantis: 'Mantis', snake: 'Snake', salute: 'Salute', punch: 'Punch', kick: 'Kick', horse: 'Horse', crane: 'Crane', taiji: 'Tai chi', tiger: 'Tiger', drunken: 'Drunken', bagua: 'Bagua', kata: 'Form' },
   story: {
+    readAloud: 'Read aloud', stopReading: 'Stop reading',
     chapter: 'Chapter',
     prologue: 'Prologue',
     choose: 'What will you do?',
@@ -298,6 +300,7 @@ const es = {
   },
   moves: { sideKick: 'Patada lateral', elbow: 'Codo', doublePalm: 'Doble palma', dropStance: 'Postura baja', mantis: 'Mantis', snake: 'Serpiente', salute: 'Saludo', punch: 'Puño', kick: 'Patada', horse: 'Caballo', crane: 'Grulla', taiji: 'Taichí', tiger: 'Tigre', drunken: 'Borracho', bagua: 'Bagua', kata: 'Forma' },
   story: {
+    readAloud: 'Leer en voz alta', stopReading: 'Detener lectura',
     chapter: 'Capítulo',
     prologue: 'Prólogo',
     choose: '¿Qué harás?',
@@ -437,6 +440,7 @@ const zh = {
   },
   moves: { sideKick: '侧踹', elbow: '顶肘', doublePalm: '双推掌', dropStance: '仆步', mantis: '螳螂', snake: '蛇形', salute: '抱拳', punch: '冲拳', kick: '踢腿', horse: '马步', crane: '鹤立', taiji: '太极', tiger: '虎爪', drunken: '醉拳', bagua: '八卦', kata: '套路' },
   story: {
+    readAloud: '朗读', stopReading: '停止朗读',
     chapter: '第',
     prologue: '序章',
     choose: '你会怎么做？',

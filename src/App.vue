@@ -18,6 +18,7 @@ const router = useRouter()
 
 onMounted(() => {
   settings.apply()
+  if (game.started) game.backfillLore()
   // fade the splash out once the first page has rendered
   router.isReady().then(() => requestAnimationFrame(() => {
     const sp = document.getElementById('splash')

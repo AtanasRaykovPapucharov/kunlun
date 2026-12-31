@@ -54,10 +54,25 @@
               <span class="brush">{{ endingGlyph }}</span>
               <span>{{ t('story.ending') }} · {{ t('tone.' + endingTone) }}</span>
             </div>
-            <h2 class="node-title">{{ text.title }}</h2>
+            <div class="title-row">
+              <h2 class="node-title">{{ text.title }}</h2>
+              <q-btn v-if="tts.available.value" round flat dense size="md" class="read-btn" :color="tts.reading.value ? 'primary' : 'grey-7'"
+                :icon="tts.reading.value ? 'stop_circle' : 'volume_up'" :aria-label="tts.reading.value ? t('story.stopReading') : t('story.readAloud')"
+                @click="tts.reading.value ? tts.stop() : tts.read(text.text)">
+                <q-tooltip>{{ tts.reading.value ? t('story.stopReading') : t('story.readAloud') }}</q-tooltip>
+              </q-btn>
+            </div>
             <div class="cloud-divider small" />
             <div class="story-text">
-              <p v-for="(p, i) in text.text" :key="i">{{ p }}</p>
+              <p v-for="(p, i) in text.text" :key="i" :class="{ reading: tts.current.value === i }">{{ p }}</p>
+            </div>
+
+            <!-- Lexicon of the East: the culture behind this scene -->
+            <div v-if="sceneLore.length" class="lore-strip q-mt-md">
+              <span class="lore-label"><span class="brush">文</span> {{ loreText.scene }}</span>
+              <button v-for="e in sceneLore" :key="e.id" type="button" class="lore-chip" @click="loreOpen = e.id">
+                <span :class="e.plain ? 'kai' : 'brush'">{{ e.hanzi }}</span>{{ loreText.entries[e.id].name }}
+              </button>
             </div>
 
             <!-- choices -->
@@ -74,6 +89,7 @@
                       <q-icon name="lock_open" size="14px" /> {{ reqText(reqOk(c.req)) }}
                     </span>
                   </span>
+                  <kbd v-if="reqs[i].ok" class="key-hint">{{ i + 1 }}</kbd>
                   <q-icon name="chevron_right" class="q-ml-sm" />
                 </q-btn>
               </div>
@@ -101,14 +117,18 @@
         <q-btn v-if="game.hasCheckpoint && !node.ending" flat dense no-caps size="sm" icon="restart_alt" :label="t('story.checkpoint')" @click="game.restoreCheckpoint()" />
       </div>
     </template>
+    <LoreDialog :id="loreOpen" @close="loreOpen = ''" />
   </q-page>
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, watch, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useQuasar } from 'quasar'
 import { useI18n } from 'vue-i18n'
 import SceneArt from 'components/SceneArt.vue'
+import LoreDialog from 'components/LoreDialog.vue'
+import { useReadAloud } from 'src/composables/useReadAloud'
+import { LORE, LORE_BY_NODE, LORE_TEXT } from 'src/data/lore'
 import { useGameStore } from 'stores/game'
 import { useSettingsStore } from 'stores/settings'
 import { useContent } from 'src/composables/useContent'
@@ -123,6 +143,21 @@ const { story, styleName, scrollName, locale } = useContent()
 const node = computed(() => game.current)
 const text = computed(() => story.value.nodes[game.node] || { title: '', text: [], choices: [] })
 const reqs = computed(() => node.value.choices.map(c => game.reqState(c)))
+const loreOpen = ref('')
+const loreText = computed(() => LORE_TEXT[locale.value] || LORE_TEXT.en)
+const sceneLore = computed(() => (LORE_BY_NODE[game.node] || []).map(id => LORE.find(e => e.id === id)))
+const tts = useReadAloud(locale)
+watch(() => [game.node, locale.value], () => tts.stop())
+
+// keyboard: 1–5 picks a choice (ignored while typing or with a dialog open)
+function onKey (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || loreOpen.value) return
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable) return
+  const n = Number(e.key)
+  if (n >= 1 && n <= node.value.choices.length && reqs.value[n - 1]?.ok) { e.preventDefault(); choose(n - 1) }
+}
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 const chapterGlyph = computed(() => CHAPTERS[game.chapter]?.glyph)
 const chapterLabel = computed(() => game.chapter === 0 ? t('story.prologue') : (locale.value === 'zh' ? `第${'一二三四五六七八'[game.chapter - 1]}章` : `${t('story.chapter')} ${game.chapter}`))
 const endingTone = computed(() => ENDINGS.find(e => e.id === node.value.ending)?.tone)
@@ -182,6 +217,25 @@ watch(() => game.lastEffects, (fx) => {
 .story-body { padding: 22px 22px 26px; }
 @media (min-width: 600px) { .story-body { padding: 30px 44px 36px; } }
 .node-title { font-size: clamp(28px, 4.4vw, 40px); }
+.title-row { display: flex; align-items: flex-start; gap: 8px; justify-content: space-between; }
+.read-btn { margin-top: 6px; flex: none; }
+.story-text p { transition: background-color 0.3s, box-shadow 0.3s; border-radius: 6px; }
+.story-text p.reading { background: color-mix(in srgb, var(--seal) 9%, transparent); box-shadow: -10px 0 0 color-mix(in srgb, var(--seal) 9%, transparent), 10px 0 0 color-mix(in srgb, var(--seal) 9%, transparent); }
+.lore-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.lore-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); margin-right: 2px; .brush { color: var(--seal); font-size: 16px; text-transform: none; } }
+.lore-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 8px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 85%, transparent); color: var(--ink); font: inherit; font-size: 13.5px;
+  transition: border-color 0.2s, transform 0.12s;
+  .brush, .kai { color: var(--seal); font-size: 17px; line-height: 1; }
+  &:hover { border-color: var(--seal); }
+  &:active { transform: scale(0.97); }
+}
+.key-hint {
+  font: 600 11px/1 var(--body-font); min-width: 20px; padding: 4px 6px; border-radius: 6px; margin-left: 8px; text-align: center;
+  border: 1px solid var(--line); border-bottom-width: 2px; color: var(--ink-soft); background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+@media (hover: none) { .key-hint { display: none; } }
 .cloud-divider.small { margin: 8px 0 18px; background-position: left center; }
 .choose-label { font-size: 22px; }
 .choice-num { font-family: var(--brush-font); color: var(--seal); font-size: 22px; margin-right: 12px; flex: none; }

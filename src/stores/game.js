@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { NODES, START_NODE, START_CHI, MAX_CHI, CHAPTERS } from 'src/data/story/structure'
 import { load, save } from './persist'
+import { LORE_BY_NODE } from 'src/data/lore'
 
 const KEY = 'kunlun.game'
 
@@ -24,7 +25,7 @@ function fresh () {
 
 export const useGameStore = defineStore('game', {
   state: () => ({
-    ...load(KEY, { ...fresh(), endings: [] })
+    ...load(KEY, { ...fresh(), endings: [], lore: [] })
   }),
 
   getters: {
@@ -48,8 +49,9 @@ export const useGameStore = defineStore('game', {
   actions: {
     newGame () {
       const endings = this.endings
+      const lore = this.lore || []
       const runs = this.runs + 1
-      this.$patch({ ...fresh(), endings, runs, started: true })
+      this.$patch({ ...fresh(), endings, lore, runs, started: true })
       this.enter(START_NODE)
     },
 
@@ -94,6 +96,7 @@ export const useGameStore = defineStore('game', {
       if (!node) return
       this.node = id
       this.steps++
+      this.unlockLore(id)
       this.applyEffect(node.enter, log)
       if (this.chi <= 0 && !node.ending) {
         this.node = 'end_fall'
@@ -122,6 +125,21 @@ export const useGameStore = defineStore('game', {
       this.enter(target, log)
     },
 
+    // terms of the „Lexicon of the East“ met in this scene (kept across runs, like endings)
+    unlockLore (nodeId) {
+      const ids = LORE_BY_NODE[nodeId]
+      if (!ids) return
+      const have = this.lore || []
+      const fresh = ids.filter(i => !have.includes(i))
+      if (fresh.length) this.lore = [...have, ...fresh]
+    },
+
+    // players from before the lexicon: unlock what their past path already passed
+    backfillLore () {
+      for (const h of this.history || []) this.unlockLore(h.node)
+      this.unlockLore(this.node)
+    },
+
     recordEnding (id) {
       if (!this.endings.includes(id)) this.endings = [...this.endings, id]
     },
@@ -140,7 +158,7 @@ export const useGameStore = defineStore('game', {
     persist () { save(KEY, this.$state) },
 
     wipe () {
-      this.$patch({ ...fresh(), endings: [] })
+      this.$patch({ ...fresh(), endings: [], lore: [] })
       localStorage.removeItem(KEY)
     }
   }

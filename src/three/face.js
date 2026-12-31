@@ -96,7 +96,15 @@ function weldNormals (geo) {
   nor.needsUpdate = true
 }
 
+const HEADS = {}
+// sculpting ~12k vertices is costly, so each resolution is built once and cloned
 export function headGeometry (segW = 128, segH = 96) {
+  const key = segW + 'x' + segH
+  if (!HEADS[key]) HEADS[key] = buildHead(segW, segH)
+  return HEADS[key].clone()
+}
+
+function buildHead (segW, segH) {
   const geo = new THREE.SphereGeometry(1, segW, segH)
   const pos = geo.attributes.position
   const dirs = new Float32Array(pos.count * 3)
@@ -138,7 +146,9 @@ export const SKIN = '#efc8aa'
 
 function hash (i) { const s = Math.sin(i * 127.1) * 43758.5453; return s - Math.floor(s) }
 
+let SKIN_TEX = null
 export function skinTexture () {
+  if (SKIN_TEX) return SKIN_TEX
   const c = document.createElement('canvas'); c.width = c.height = FS
   const ctx = c.getContext('2d')
   ctx.fillStyle = SKIN; ctx.fillRect(0, 0, FS, FS)
@@ -218,6 +228,7 @@ export function skinTexture () {
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping
+  SKIN_TEX = tex
   return tex
 }
 
@@ -275,47 +286,52 @@ function hairlineAt (a) {
   return HAIRLINE[HAIRLINE.length - 1][1]
 }
 
+let HAIR = null
 export function hairTextures () {
+  // generated once per page and shared by every hero (home page, lessons)
+  if (HAIR) return HAIR
   const W = 1024; const H = 512
   const c = document.createElement('canvas'); c.width = W; c.height = H
   const m = document.createElement('canvas'); m.width = W; m.height = H
   const ctx = c.getContext('2d'); const mctx = m.getContext('2d')
   const img = ctx.createImageData(W, H); const mimg = mctx.createImageData(W, H)
-  const dark = [27, 21, 23]; const mid = [52, 41, 40]; const hi = [98, 82, 76]
+  const D = img.data; const M = mimg.data
+  // dark, mid and highlight hair colours (scalar math: no allocations in the pixel loop)
+  const d0 = 27, d1 = 21, d2 = 23; const m0 = 52, m1 = 41, m2 = 40; const h0 = 98, h1 = 82, h2 = 76
   for (let py = 0; py < H; py++) {
     const theta = ((py + 0.5) / H) * Math.PI
+    const st = Math.sin(theta); const ny = Math.cos(theta)
+    const sny5 = Math.sin(ny * 5) * 0.8
+    const sheenY = Math.exp(-((ny - 0.72) ** 2) / 0.012)
     for (let pxl = 0; pxl < W; pxl++) {
       const phi = ((pxl + 0.5) / W) * Math.PI * 2
-      const nx = -Math.cos(phi) * Math.sin(theta)
-      const ny = Math.cos(theta)
-      const nz = Math.sin(phi) * Math.sin(theta)
+      const nx = -Math.cos(phi) * st
+      const nz = Math.sin(phi) * st
       const az = Math.abs(Math.atan2(nx, nz))
       // irregular, soft hairline: fine noise along the edge
       const jitter = (Math.sin(nx * 210) * 0.5 + Math.sin(nx * 97 + ny * 40) * 0.5) * 0.018 + (hash(Math.floor(nx * 400) + 7) - 0.5) * 0.02
       const d = ny - hairlineAt(az) + jitter
       // strands combed back (constant-x lines) with fine variation
       const s1 = 0.5 + 0.5 * Math.sin(nx * 260 + Math.sin(ny * 11 + nx * 3) * 2.2)
-      const s2 = 0.5 + 0.5 * Math.sin(nx * 83 + 0.7 + Math.sin(ny * 5) * 0.8)
+      const s2 = 0.5 + 0.5 * Math.sin(nx * 83 + 0.7 + sny5)
       const s3 = hash(Math.floor(nx * 700) + 3)
       const k = 0.4 * s1 + 0.12 * s2 + 0.48 * s3
-      let col = dark.map((b, i) => b + (mid[i] - b) * k)
       // soft sheen on the crown where light hits
-      const sheen = Math.exp(-((ny - 0.72) ** 2) / 0.012) * smooth(-0.4, 0.5, nz) * (0.4 + 0.6 * s1)
-      col = col.map((v, i) => v + (hi[i] - v) * Math.min(1, sheen * 0.8))
-      // thinner hair right at the hairline
-      const edge = 1 - smooth(0, 0.05, d)
+      const sh = Math.min(1, sheenY * smooth(-0.4, 0.5, nz) * (0.4 + 0.6 * s1) * 0.8)
+      const r = d0 + (m0 - d0) * k; const g = d1 + (m1 - d1) * k; const b = d2 + (m2 - d2) * k
       const o = (py * W + pxl) * 4
-      img.data[o] = col[0]; img.data[o + 1] = col[1]; img.data[o + 2] = col[2]; img.data[o + 3] = 255
+      D[o] = r + (h0 - r) * sh; D[o + 1] = g + (h1 - g) * sh; D[o + 2] = b + (h2 - b) * sh; D[o + 3] = 255
       // mask: hairs at the edge become sparse (alpha-tested), giving a natural line
       const soft = smooth(-0.012, 0.07, d) * (0.55 + 0.45 * s1 + 0.25 * s3)
       const mv = Math.round(Math.min(1, d > 0.07 ? 1 : soft) * 255)
-      mimg.data[o] = mv; mimg.data[o + 1] = mv; mimg.data[o + 2] = mv; mimg.data[o + 3] = 255
+      M[o] = mv; M[o + 1] = mv; M[o + 2] = mv; M[o + 3] = 255
     }
   }
   ctx.putImageData(img, 0, 0); mctx.putImageData(mimg, 0, 0)
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
   const alpha = new THREE.CanvasTexture(m); alpha.anisotropy = 8
-  return { map, alpha }
+  HAIR = { map, alpha }
+  return HAIR
 }
 
 // sphere-UV hair shell (separate from the face-projected head UVs)
